@@ -1,5 +1,6 @@
 using CvUpAPI;
 using CvUpAPI.Startup;
+using Database.models;
 using DotNetEnv.Configuration;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.IdentityModel.Tokens;
@@ -12,6 +13,7 @@ var builder = WebApplication.CreateBuilder(args);
 
 // This cleanly appends the file directly to the builder configuration instance
 builder.Configuration.AddDotNetEnv(".env");
+cvupdbContext.ConnectionString = builder.Configuration[cvupdbContext.ConnectionStringKey];
 builder.Services.AddControllers().AddJsonOptions(options =>
 {
     options.JsonSerializerOptions.PropertyNamingPolicy = JsonNamingPolicy.CamelCase;

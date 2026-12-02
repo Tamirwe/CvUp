@@ -16,5 +16,8 @@ namespace DataModelsLibrary.Models
         public List<EmailAddress> contacts { get; set; } = new List<EmailAddress>();
         public List<EmailAddress> optionalParticipants { get; set; } = new List<EmailAddress>();
         public bool isAddMeAsOptionalGuest { get; set; }
+
+        // Sent to the contacts and optional participants only, never to the candidate
+        public List<EmailCvAttachmentModel>? attachCvs { get; set; }
     }
 }

@@ -328,6 +328,7 @@ export interface IScheduleInterviewSend {
   contacts: IEmailsAddress[];
   optionalParticipants: IEmailsAddress[];
   isAddMeAsOptionalGuest: boolean;
+  attachCvs?: IAttachCv[];
 }
 
 export interface IScheduleInterview {

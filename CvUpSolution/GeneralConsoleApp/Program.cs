@@ -1,8 +1,10 @@
 ﻿// See https://aka.ms/new-console-template for more information
 using CandsPositionsLibrary;
 using CvFilesLibrary;
+using Database.models;
 using DataModelsLibrary.Queries;
 using DotNetEnv.Configuration;
+using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 
@@ -23,6 +25,8 @@ using IHost host = Host.CreateDefaultBuilder(args)
         services.AddTransient<ICandsCvsService, CandsCvsService>();
     })
     .Build();
+
+cvupdbContext.ConnectionString = host.Services.GetRequiredService<IConfiguration>()[cvupdbContext.ConnectionStringKey];
 
 
 //var cvsFilesServise = host.Services.GetRequiredService<ICvsFilesService>();

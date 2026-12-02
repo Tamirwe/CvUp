@@ -1,4 +1,5 @@
-﻿using DataModelsLibrary.Queries;
+﻿using Database.models;
+using DataModelsLibrary.Queries;
 using QueueLibrary;
 using DotNetEnv.Configuration;
 using GeneralLibrary.IsraelCities;
@@ -18,6 +19,7 @@ string envPath = Path.Combine(AppContext.BaseDirectory, ".env");
 
 // This cleanly appends the file directly to the builder configuration instance
 builder.Configuration.AddDotNetEnv(envPath);
+cvupdbContext.ConnectionString = builder.Configuration[cvupdbContext.ConnectionStringKey];
 
 string israeliCitiesString = File.ReadAllText("IsraelCities//israeliCities.json");
 List<IsraeliCitiesModel> citiesRegionList = JsonConvert.DeserializeObject<List<IsraeliCitiesModel>>(israeliCitiesString)!;

@@ -23,6 +23,7 @@ import { useStore } from "../../Hooks/useStore";
 import { IIdName } from "../../models/AuthModels";
 import { AlertConfirmDialogEnum } from "../../models/GeneralEnums";
 import {
+  IAttachCv,
   IScheduleInterview,
   IScheduleInterviewSend,
   IEmailsAddress,
@@ -288,6 +289,18 @@ export const ScheduleInterviewForm = observer(({ isOpen, onClose }: IProps) => {
     return start;
   };
 
+  // Same as ContactEmailSender - the displayed cv is attached,
+  // the server sends it to the contacts only, not to the candidate
+  const cvAttachments = (): IAttachCv[] => {
+    const cand = candsStore.candDisplay;
+
+    if (!cand?.keyId) {
+      return [];
+    }
+
+    return [{ cvKey: cand.keyId, name: `${cand.firstName} ${cand.lastName}` }];
+  };
+
   const buildScheduleInterview = (start: Date): IScheduleInterviewSend => {
     return {
       id: scheduleInterviewId,
@@ -302,6 +315,7 @@ export const ScheduleInterviewForm = observer(({ isOpen, onClose }: IProps) => {
       contacts: contactsToList,
       optionalParticipants: optionalToList,
       isAddMeAsOptionalGuest: isAddMeAsOptional,
+      attachCvs: cvAttachments(),
     };
   };
 

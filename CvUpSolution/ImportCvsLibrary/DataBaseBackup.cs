@@ -1,4 +1,6 @@
-﻿using Microsoft.Extensions.Configuration;
+﻿using Database.models;
+using Microsoft.Extensions.Configuration;
+using Npgsql;
 
 namespace ImportCvsLibrary
 {
@@ -18,7 +20,8 @@ namespace ImportCvsLibrary
         {
             try
             {
-                string databaseName = "cvupdb";
+                var db = new NpgsqlConnectionStringBuilder(cvupdbContext.ResolveConnectionString());
+                string databaseName = db.Database!;
                 string backUpDir = $"{_filesRootFolder}\\dataBaseBackupFiles";
                 string tempBackUpDir = $"{_localRootFolder}\\temp";
 
@@ -52,15 +55,18 @@ namespace ImportCvsLibrary
 
                     sw.WriteLine(@"SET postgresqldir=C:\Program Files\PostgreSQL\18\bin");
 
-                    sw.WriteLine(@"SET pgpassword=!Shalot5");
-                    sw.WriteLine(@"SET pguser=postgres");
+                    // The password goes to pg_dump through the process environment
+                    // (PGPASSWORD below) so it is never written into this batch file.
+                    sw.WriteLine(@"SET pguser=" + db.Username);
+                    sw.WriteLine(@"SET pghost=" + db.Host);
+                    sw.WriteLine(@"SET pgport=" + db.Port);
                     sw.WriteLine(@"SET databaseName=" + databaseName);
                     sw.WriteLine(@"set zip=""C:\Program Files\7-Zip\7z.exe""");
                     sw.WriteLine(@"@REM *** EXECUTION ***");
                     sw.WriteLine(@"@REM Change to postgresqldir");
                     sw.WriteLine(@"CD %postgresqldir%");
                     sw.WriteLine(@"@REM dump/backup to temp directory");
-                    sw.WriteLine(@"pg_dump -c -U %pguser% -d %databaseName% >""%TempBackupDir%\%BackupFile%""");
+                    sw.WriteLine(@"pg_dump -c -h %pghost% -p %pgport% -U %pguser% -d %databaseName% >""%TempBackupDir%\%BackupFile%""");
                     sw.WriteLine(@"@REM wait for file to be fully written");
                     sw.WriteLine(@"timeout /t 2 /nobreak");
                     sw.WriteLine(@"@REM zip backup file in temp directory");
@@ -76,6 +82,8 @@ namespace ImportCvsLibrary
                 System.Diagnostics.Process proc = new System.Diagnostics.Process();
                 proc.StartInfo.FileName = batchFileName;
                 proc.StartInfo.WorkingDirectory = System.Environment.CurrentDirectory;
+                proc.StartInfo.UseShellExecute = false;
+                proc.StartInfo.Environment["PGPASSWORD"] = db.Password;
                 proc.Start();
 
                 // keep only the newest 20 files in the backup directory

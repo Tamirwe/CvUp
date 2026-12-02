@@ -1,10 +1,12 @@
 ﻿// See https://aka.ms/new-console-template for more information
 using CandsPositionsLibrary;
 using CvFilesLibrary;
+using Database.models;
 using DataModelsLibrary.Queries;
 using DotNetEnv.Configuration;
 using EmailsLibrary;
 using LuceneLibrary;
+using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using AiLibrary;
@@ -35,6 +37,8 @@ using IHost host = Host.CreateDefaultBuilder(args)
         services.AddTransient<ICandsServise, CandsServise>();
     })
     .Build();
+
+cvupdbContext.ConnectionString = host.Services.GetRequiredService<IConfiguration>()[cvupdbContext.ConnectionStringKey];
 
 var cvsPositionsServise = host.Services.GetRequiredService<ICandsServise>();
 var luceneIndexService = host.Services.GetRequiredService<ILuceneIndexService>();

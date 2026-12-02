@@ -1,6 +1,7 @@
 
 using CandsPositionsLibrary;
 using CvFilesLibrary;
+using Database.models;
 using DataModelsLibrary.Queries;
 using DotNetEnv.Configuration;
 using EmailsLibrary;
@@ -33,6 +34,7 @@ string envPath = Path.Combine(AppContext.BaseDirectory, ".env");
 
 // This cleanly appends the file directly to the builder configuration instance
 builder.Configuration.AddDotNetEnv(envPath);
+cvupdbContext.ConnectionString = builder.Configuration[cvupdbContext.ConnectionStringKey];
 
 // This line is the key one for Windows Service support
 builder.Services.AddWindowsService(options =>

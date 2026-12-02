@@ -1,3 +1,4 @@
+using CvFilesLibrary;
 using DataModelsLibrary.Models;
 using DataModelsLibrary.Queries;
 using EmailsLibrary;
@@ -9,11 +10,14 @@ namespace CandsPositionsLibrary
     {
         private IScheduleInterviewQueries _scheduleInterviewQueries;
         private IEmailService _emailService;
+        private ICvsFilesService _cvsFilesService;
 
-        public ScheduleInterviewService(IScheduleInterviewQueries scheduleInterviewQueries, IEmailService emailService)
+        public ScheduleInterviewService(IScheduleInterviewQueries scheduleInterviewQueries, IEmailService emailService,
+            ICvsFilesService cvsFilesService)
         {
             _scheduleInterviewQueries = scheduleInterviewQueries;
             _emailService = emailService;
+            _cvsFilesService = cvsFilesService;
         }
 
         public async Task<ScheduleInterviewModel?> GetScheduleInterview(int companyId, int? positionId, int? candidateId)
@@ -23,12 +27,16 @@ namespace CandsPositionsLibrary
 
         public async Task<int> AddScheduleInterview(ScheduleInterviewModel scheduleInterview, UserModel? user)
         {
+            // Built before saving, so a cv that fails to load does not leave
+            // an interview behind that nobody was invited to
+            var cvAttachments = CvAttachments(scheduleInterview);
+
             var icsUid = $"{Guid.NewGuid()}@cvup";
             var scheduleInterviewId = await _scheduleInterviewQueries.AddScheduleInterview(scheduleInterview, icsUid);
 
             if (user != null)
             {
-                await SendInvite(scheduleInterview, user, icsUid, 0, "REQUEST");
+                await SendInvite(scheduleInterview, user, icsUid, 0, "REQUEST", cvAttachments);
             }
 
             return scheduleInterviewId;
@@ -40,6 +48,8 @@ namespace CandsPositionsLibrary
         /// </summary>
         public async Task UpdateScheduleInterview(ScheduleInterviewModel scheduleInterview, UserModel? user)
         {
+            var cvAttachments = CvAttachments(scheduleInterview);
+
             var (icsUid, sequence) = await _scheduleInterviewQueries.GetIcsInfo(scheduleInterview.id);
 
             sequence++;
@@ -48,7 +58,7 @@ namespace CandsPositionsLibrary
 
             if (user != null)
             {
-                await SendInvite(scheduleInterview, user, icsUid, sequence, "REQUEST");
+                await SendInvite(scheduleInterview, user, icsUid, sequence, "REQUEST", cvAttachments);
             }
         }
 
@@ -66,8 +76,21 @@ namespace CandsPositionsLibrary
             }
         }
 
+        // Same as the contact email - the cv goes out as a pdf with the company logo
+        private List<AttachmentModel> CvAttachments(ScheduleInterviewModel scheduleInterview)
+        {
+            return (scheduleInterview.attachCvs ?? new List<EmailCvAttachmentModel>())
+                .Where(x => !string.IsNullOrWhiteSpace(x.cvKey))
+                .Select(x => new AttachmentModel
+                {
+                    Attachment = _cvsFilesService.AddPdfLogo(scheduleInterview.companyId, x.cvKey),
+                    name = x.name,
+                })
+                .ToList();
+        }
+
         private async Task SendInvite(ScheduleInterviewModel scheduleInterview, UserModel user,
-            string icsUid, int sequence, string method)
+            string icsUid, int sequence, string method, List<AttachmentModel>? cvAttachments = null)
         {
             var organizer = new EmailAddress
             {
@@ -96,14 +119,56 @@ namespace CandsPositionsLibrary
 
             var isCancel = method.Equals("CANCEL", StringComparison.OrdinalIgnoreCase);
 
+            var subject = isCancel ? $"בוטל: {scheduleInterview.subject}" : scheduleInterview.subject;
+            var body = InviteBody(scheduleInterview, user, isCancel);
+            var icsContent = BuildIcs(scheduleInterview, organizer, requiredGuests, optionalGuests,
+                icsUid, sequence, method);
+
+            var allGuests = requiredGuests.Concat(optionalGuests).ToList();
+
+            if (isCancel || cvAttachments == null || !cvAttachments.Any())
+            {
+                await SendInviteEmail(allGuests, subject, body, icsContent, method, organizer, user, null);
+                return;
+            }
+
+            // The candidate must not get the cv, so the invite goes out twice.
+            // Both carry the same ics (same UID, full guest list), so every
+            // calendar still shows it as one meeting.
+            var candidateAddresses = DistinctGuests(scheduleInterview.candidates)
+                .Select(x => x.Address.Trim().ToLower())
+                .ToHashSet();
+
+            var candidateGuests = allGuests
+                .Where(x => candidateAddresses.Contains(x.Address.Trim().ToLower()))
+                .ToList();
+
+            var cvGuests = allGuests
+                .Where(x => !candidateAddresses.Contains(x.Address.Trim().ToLower()))
+                .ToList();
+
+            if (candidateGuests.Any())
+            {
+                await SendInviteEmail(candidateGuests, subject, body, icsContent, method, organizer, user, null);
+            }
+
+            if (cvGuests.Any())
+            {
+                await SendInviteEmail(cvGuests, subject, body, icsContent, method, organizer, user, cvAttachments);
+            }
+        }
+
+        private async Task SendInviteEmail(List<EmailAddress> to, string subject, string body, string icsContent,
+            string method, EmailAddress organizer, UserModel user, List<AttachmentModel>? attachments)
+        {
             var email = new EmailModel
             {
-                To = requiredGuests.Concat(optionalGuests).ToList(),
-                Subject = isCancel ? $"בוטל: {scheduleInterview.subject}" : scheduleInterview.subject,
-                Body = InviteBody(scheduleInterview, user, isCancel),
+                To = to,
+                Subject = subject,
+                Body = body,
                 From = organizer,
-                IcsContent = BuildIcs(scheduleInterview, organizer, requiredGuests, optionalGuests,
-                    icsUid, sequence, method),
+                Attachments = attachments,
+                IcsContent = icsContent,
                 IcsMethod = method,
                 MailSenderUserName = user.mailUsername,
                 MailSenderPassword = user.mailPassword,

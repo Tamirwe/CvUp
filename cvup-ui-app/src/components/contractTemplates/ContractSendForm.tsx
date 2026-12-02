@@ -1,4 +1,5 @@
 import {
+  Box,
   Button,
   FormHelperText,
   IconButton,
@@ -184,43 +185,55 @@ export const ContractSendForm = observer(({ template, onSent }: IProps) => {
           />
         </Grid>
         <Grid item xs={12}>
-          <TextField
-            sx={{ direction: "rtl" }}
-            fullWidth
-            required
-            id="contractEmailSubject"
-            label="Email subject"
-            variant="outlined"
-            value={formModel.emailSubject}
-            onChange={(e) => updateField("emailSubject", e.target.value)}
-            error={errModel.emailSubject !== ""}
-            helperText={errModel.emailSubject}
-          />
-        </Grid>
-        <Grid item xs={12} sx={{ direction: "rtl" }}>
-          <Stack direction="row" flexWrap="wrap" alignItems="center" gap={1}>
-            <IconButton
-              color="primary"
-              title="Edit email template"
-              aria-label="Edit email template"
-              onClick={() => setIsEmailTemplatesOpen(true)}
-            >
-              <GoPlus />
-            </IconButton>
-            {contractTemplatesStore.contractEmailTemplates.map((item) => (
-              <Button
-                key={item.id}
-                size="small"
-                variant="outlined"
-                onClick={() => applyEmailTemplate(item)}
-              >
-                {item.name}
-              </Button>
-            ))}
+          {/* The email itself: suggested texts, subject and body framed together */}
+          <Stack
+            gap={2}
+            sx={{
+              border: 1,
+              borderColor: "divider",
+              borderRadius: 1,
+              p: 2,
+            }}
+          >
+            <Box sx={{ direction: "rtl" }}>
+              <Typography variant="subtitle2" color="text.secondary" sx={{ mb: 0.5 }}>
+                Suggested Text Templates
+              </Typography>
+              <Stack direction="row" flexWrap="wrap" alignItems="center" gap={1}>
+                <IconButton
+                  color="primary"
+                  title="Add / edit suggested text templates"
+                  aria-label="Add / edit suggested text templates"
+                  onClick={() => setIsEmailTemplatesOpen(true)}
+                >
+                  <GoPlus />
+                </IconButton>
+                {contractTemplatesStore.contractEmailTemplates.map((item) => (
+                  <Button
+                    key={item.id}
+                    size="small"
+                    variant="outlined"
+                    onClick={() => applyEmailTemplate(item)}
+                  >
+                    {item.name}
+                  </Button>
+                ))}
+              </Stack>
+            </Box>
+            <TextField
+              sx={{ direction: "rtl" }}
+              fullWidth
+              required
+              id="contractEmailSubject"
+              label="Email subject"
+              variant="outlined"
+              value={formModel.emailSubject}
+              onChange={(e) => updateField("emailSubject", e.target.value)}
+              error={errModel.emailSubject !== ""}
+              helperText={errModel.emailSubject}
+            />
+            <QuillRte ref={refQuill} quillHtml={bodyHtml} />
           </Stack>
-        </Grid>
-        <Grid item xs={12}>
-          <QuillRte ref={refQuill} quillHtml={bodyHtml} />
         </Grid>
         <Grid item xs={12}>
           <FormHelperText error>{submitError}</FormHelperText>

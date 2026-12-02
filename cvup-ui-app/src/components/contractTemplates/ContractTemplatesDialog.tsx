@@ -55,8 +55,19 @@ export const ContractTemplatesDialog = observer(({ isOpen, onClose }: IProps) =>
     (x) => x.id === selectedId
   );
 
+  // The dialog is mounted on open, so this runs every time it opens
   useEffect(() => {
-    contractTemplatesStore.getContractTemplates();
+    const loadTemplates = async () => {
+      await contractTemplatesStore.getContractTemplates();
+
+      const firstTemplate = contractTemplatesStore.contractTemplatesList[0];
+
+      if (firstTemplate) {
+        showTemplate(firstTemplate);
+      }
+    };
+
+    loadTemplates();
     contractTemplatesStore.getContractEmailTemplates();
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
@@ -175,14 +186,7 @@ export const ContractTemplatesDialog = observer(({ isOpen, onClose }: IProps) =>
             disabled={!selectedTemplate}
             onClick={() => setIsSendOpen(true)}
           >
-            Send contract
-          </Button>
-          <Button
-            variant="outlined"
-            startIcon={<MdOutlineUploadFile />}
-            onClick={() => setIsUploadOpen(true)}
-          >
-            Upload new contract
+            Send contract form
           </Button>
           <Button
             variant="outlined"
@@ -253,6 +257,16 @@ export const ContractTemplatesDialog = observer(({ isOpen, onClose }: IProps) =>
               </ListItem>
               ))}
             </List>
+            {/* The list grows, so this stays at the bottom of the column */}
+            <Button
+              fullWidth
+              variant="outlined"
+              startIcon={<MdOutlineUploadFile />}
+              onClick={() => setIsUploadOpen(true)}
+              sx={{ mt: 1 }}
+            >
+              Upload new contract
+            </Button>
           </Box>
           <Box sx={{ flexGrow: 1, minWidth: 0, height: "65vh", overflow: "auto" }}>
             {previewUrl ? (

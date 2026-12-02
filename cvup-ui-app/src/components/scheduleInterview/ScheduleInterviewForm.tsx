@@ -232,8 +232,11 @@ export const ScheduleInterviewForm = observer(({ isOpen, onClose }: IProps) => {
     } else {
       isLoadedScheduleInterview.current = false;
       setScheduleInterviewId(0);
+      // The subject effect will not run again when isSubjectEdited is already
+      // false, so the generated subject is set here and not left empty
       setFormModel({
         ...newScheduleInterview,
+        subject: generatedSubject(),
         startDate: defaultStartDate(),
         startTime: defaultStartTime(),
       });
@@ -258,15 +261,21 @@ export const ScheduleInterviewForm = observer(({ isOpen, onClose }: IProps) => {
     setIsSubjectEdited(false);
   }, [candDisplayPosition, candsStore.candDisplay]);
 
-  // Keep the subject in sync with the displayed position, until it is edited
+  const candDisplayName = `${candsStore.candDisplay?.firstName?.trim() || ""} ${
+    candsStore.candDisplay?.lastName?.trim() || ""
+  }`.trim();
+
+  const generatedSubject = () =>
+    [`ראיון למשרת ${candDisplayPosition?.name || ""}`.trim(), candDisplayName]
+      .filter(Boolean)
+      .join(" - ");
+
+  // Keep the subject in sync with the displayed position and candidate, until it is edited
   useEffect(() => {
     if (!isSubjectEdited) {
-      setFormModel((currentProps) => ({
-        ...currentProps,
-        subject: `ראיון עבודה למשרת ${candDisplayPosition?.name || ""}`,
-      }));
+      setFormModel((currentProps) => ({ ...currentProps, subject: generatedSubject() }));
     }
-  }, [candDisplayPosition?.name, isSubjectEdited]);
+  }, [candDisplayPosition?.name, candDisplayName, isSubjectEdited]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const updateField = (field: keyof IScheduleInterview, value: any) => {
     setSubmitError("");

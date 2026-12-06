@@ -6,10 +6,6 @@ namespace Database.models;
 
 public partial class cvupdbContext : DbContext
 {
-    public cvupdbContext()
-    {
-    }
-
     public cvupdbContext(DbContextOptions<cvupdbContext> options)
         : base(options)
     {
@@ -82,7 +78,6 @@ public partial class cvupdbContext : DbContext
     public virtual DbSet<user> users { get; set; }
 
     public virtual DbSet<users_refresh_token> users_refresh_tokens { get; set; }
-
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {

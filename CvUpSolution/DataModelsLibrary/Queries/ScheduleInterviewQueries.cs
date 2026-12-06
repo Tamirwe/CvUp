@@ -53,6 +53,7 @@ namespace DataModelsLibrary.Queries
                 candidates = Guests(row.candidates),
                 contacts = Guests(row.contacts),
                 optionalParticipants = Guests(row.optional_participants),
+                isHideRecipients = row.is_hide_recipients,
             };
         }
 
@@ -84,6 +85,7 @@ namespace DataModelsLibrary.Queries
                 candidates = JsonConvert.SerializeObject(scheduleInterview.candidates),
                 contacts = JsonConvert.SerializeObject(scheduleInterview.contacts),
                 optional_participants = JsonConvert.SerializeObject(scheduleInterview.optionalParticipants),
+                is_hide_recipients = scheduleInterview.isHideRecipients,
                 ics_uid = icsUid,
                 created_at = DateTime.UtcNow,
                 updated_at = DateTime.UtcNow,
@@ -95,17 +97,20 @@ namespace DataModelsLibrary.Queries
             return newScheduleInterview.id;
         }
 
-        public async Task<(string icsUid, int sequence)> GetIcsInfo(int scheduleInterviewId)
+        /// <summary>
+        /// What the guests were last sent, so an update / cancel reaches the same meetings.
+        /// </summary>
+        public async Task<(string icsUid, int sequence, bool isHideRecipients, List<EmailAddress> candidates)> GetIcsInfo(int scheduleInterviewId)
         {
             using var dbContext = new cvupdbContext();
 
             var icsInfo = await dbContext.schedule_interviews
                 .AsNoTracking()
                 .Where(x => x.id == scheduleInterviewId)
-                .Select(x => new { x.ics_uid, x.ics_sequence })
+                .Select(x => new { x.ics_uid, x.ics_sequence, x.is_hide_recipients, x.candidates })
                 .FirstAsync();
 
-            return (icsInfo.ics_uid, icsInfo.ics_sequence);
+            return (icsInfo.ics_uid, icsInfo.ics_sequence, icsInfo.is_hide_recipients, Guests(icsInfo.candidates));
         }
 
         /// <summary>
@@ -128,6 +133,7 @@ namespace DataModelsLibrary.Queries
             editScheduleInterview.candidates = JsonConvert.SerializeObject(scheduleInterview.candidates);
             editScheduleInterview.contacts = JsonConvert.SerializeObject(scheduleInterview.contacts);
             editScheduleInterview.optional_participants = JsonConvert.SerializeObject(scheduleInterview.optionalParticipants);
+            editScheduleInterview.is_hide_recipients = scheduleInterview.isHideRecipients;
             editScheduleInterview.ics_sequence = sequence;
             editScheduleInterview.updated_at = DateTime.UtcNow;
 

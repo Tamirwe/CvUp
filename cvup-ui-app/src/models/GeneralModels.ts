@@ -328,6 +328,8 @@ export interface IScheduleInterviewSend {
   contacts: IEmailsAddress[];
   optionalParticipants: IEmailsAddress[];
   isAddMeAsOptionalGuest: boolean;
+  // The candidate and the contacts get separate meetings, only the contacts get the cv
+  isHideRecipients: boolean;
   attachCvs?: IAttachCv[];
 }
 

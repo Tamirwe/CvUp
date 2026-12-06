@@ -17,6 +17,10 @@ namespace DataModelsLibrary.Models
         public List<EmailAddress> optionalParticipants { get; set; } = new List<EmailAddress>();
         public bool isAddMeAsOptionalGuest { get; set; }
 
+        // The candidate and the contacts get separate meetings,
+        // the candidate meeting holds only the candidate and the user
+        public bool isHideRecipients { get; set; }
+
         // Sent to the contacts and optional participants only, never to the candidate
         public List<EmailCvAttachmentModel>? attachCvs { get; set; }
     }

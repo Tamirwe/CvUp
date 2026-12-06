@@ -38,4 +38,6 @@ public partial class schedule_interview
     public DateTime created_at { get; set; }
 
     public DateTime updated_at { get; set; }
+
+    public bool is_hide_recipients { get; set; }
 }

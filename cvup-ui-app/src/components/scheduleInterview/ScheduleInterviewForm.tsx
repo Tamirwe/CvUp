@@ -10,9 +10,7 @@ import {
   Select,
   Stack,
   TextField,
-  Typography,
 } from "@mui/material";
-import { MdKeyboardArrowDown, MdKeyboardArrowUp } from "react-icons/md";
 import { AdapterDateFns } from "@mui/x-date-pickers/AdapterDateFns";
 import { LocalizationProvider } from "@mui/x-date-pickers";
 import { DatePicker } from "@mui/x-date-pickers/DatePicker";
@@ -76,7 +74,7 @@ const newScheduleInterview: IScheduleInterview = {
 };
 
 export const ScheduleInterviewForm = observer(({ isOpen, onClose }: IProps) => {
-  const { scheduleInterviewStore, candsStore, customersContactsStore, generalStore, positionsStore } =
+  const { authStore, scheduleInterviewStore, candsStore, customersContactsStore, generalStore, positionsStore } =
     useStore();
   const [formModel, setFormModel] = useState<IScheduleInterview>({
     ...newScheduleInterview,
@@ -94,9 +92,8 @@ export const ScheduleInterviewForm = observer(({ isOpen, onClose }: IProps) => {
     IEmailsAddress[]
   >([]);
   const [contactsToList, setContactsToList] = useState<IEmailsAddress[]>([]);
-  const [isOptionalOpen, setIsOptionalOpen] = useState(false);
   const [optionalToList, setOptionalToList] = useState<IEmailsAddress[]>([]);
-  const [isAddMeAsOptional, setIsAddMeAsOptional] = useState(false);
+  const [isHideRecipients, setIsHideRecipients] = useState(false);
   const [scheduleInterviewId, setScheduleInterviewId] = useState(0);
 
   // An interview that was loaded from the server keeps its own guests,
@@ -188,6 +185,33 @@ export const ScheduleInterviewForm = observer(({ isOpen, onClose }: IProps) => {
   const candidateId = candsStore.candDisplay?.candidateId;
   const positionId = candDisplayPosition?.id;
 
+  const currentUser = authStore.currentUser;
+
+  const currentUserGuest = (): IEmailsAddress | null => {
+    if (!currentUser?.email) {
+      return null;
+    }
+
+    const name = `${currentUser.firstName || ""} ${currentUser.lastName || ""}`.trim();
+
+    return { Name: name || currentUser.email, Address: currentUser.email };
+  };
+
+  // The current user is offered too, so they can be added back after being removed
+  const optionalOptionsList = (): IEmailsAddress[] => {
+    const me = currentUserGuest();
+    const myAddress = currentUser?.email.toLowerCase();
+
+    if (
+      !me ||
+      contactsOptionsList.some((x) => x.Address?.toLowerCase() === myAddress)
+    ) {
+      return contactsOptionsList;
+    }
+
+    return [me, ...contactsOptionsList];
+  };
+
   // The api serializes with camelCase, the emails control works with Name / Address
   const toGuests = (guests?: IEmailsAddress[]): IEmailsAddress[] => {
     return (guests || []).map((guest: any) => {
@@ -223,12 +247,12 @@ export const ScheduleInterviewForm = observer(({ isOpen, onClose }: IProps) => {
         notes: data.notes || "",
       });
       setIsSubjectEdited(true);
+      setIsHideRecipients(!!data.isHideRecipients);
       const optionalGuests = toGuests(data.optionalParticipants);
 
       setCandsToList(toGuests(data.candidates));
       setContactsToList(toGuests(data.contacts));
       setOptionalToList(optionalGuests);
-      setIsOptionalOpen(optionalGuests.length > 0);
     } else {
       isLoadedScheduleInterview.current = false;
       setScheduleInterviewId(0);
@@ -241,9 +265,10 @@ export const ScheduleInterviewForm = observer(({ isOpen, onClose }: IProps) => {
         startTime: defaultStartTime(),
       });
       setIsSubjectEdited(false);
-      setOptionalToList([]);
-      setIsOptionalOpen(false);
-      setIsAddMeAsOptional(false);
+      // The current user is an optional guest by default
+      const me = currentUserGuest();
+      setOptionalToList(me ? [me] : []);
+      setIsHideRecipients(false);
       addCandidateEmail();
       fillContactsList();
     }
@@ -323,7 +348,8 @@ export const ScheduleInterviewForm = observer(({ isOpen, onClose }: IProps) => {
       candidates: candsToList,
       contacts: contactsToList,
       optionalParticipants: optionalToList,
-      isAddMeAsOptionalGuest: isAddMeAsOptional,
+      isAddMeAsOptionalGuest: false,
+      isHideRecipients: isHideRecipients,
       attachCvs: cvAttachments(),
     };
   };
@@ -397,7 +423,20 @@ export const ScheduleInterviewForm = observer(({ isOpen, onClose }: IProps) => {
     <form noValidate spellCheck="false" >
       <LocalizationProvider dateAdapter={AdapterDateFns}>
         <Grid container spacing={2} >
-          <Grid item xs={12} mt={2}>
+          <Grid item xs={12} mt={1}>
+            <FormControlLabel
+              control={
+                <Checkbox
+                  id="isHideRecipients"
+                  checked={isHideRecipients}
+                  onChange={(e) => setIsHideRecipients(e.target.checked)}
+                />
+              }
+              label="Hide recipients from each other"
+            />
+          </Grid>
+
+          <Grid item xs={12}>
             <TextField
               sx={{ direction: "rtl" }}
               fullWidth
@@ -442,42 +481,17 @@ export const ScheduleInterviewForm = observer(({ isOpen, onClose }: IProps) => {
           </Grid>
 
           <Grid item xs={12}>
-            <Stack
-              direction="row"
-              alignItems="center"
-              gap={0.5}
-              onClick={() => setIsOptionalOpen(!isOptionalOpen)}
-              sx={{ cursor: "pointer", width: "fit-content", fontSize: "1.3rem" }}
-            >
-              <Typography>Optional participants</Typography>
-              {isOptionalOpen ? <MdKeyboardArrowUp /> : <MdKeyboardArrowDown />}
-            </Stack>
-
-            {isOptionalOpen && (
-              <Stack gap={1} sx={{ pt: 2 }}>
-                <EmailsToControl
-                  id="scheduleInterviewOptionalParticipants"
-                  label="Optional participant"
-                  placeholder="Optional participant"
-                  optionsList={contactsOptionsList}
-                  listValues={optionalToList}
-                  onChange={(vals) => {
-                    setOptionalToList(vals);
-                    setSubmitError("");
-                  }}
-                />
-                <FormControlLabel
-                  control={
-                    <Checkbox
-                      id="isAddMeAsOptional"
-                      checked={isAddMeAsOptional}
-                      onChange={(e) => setIsAddMeAsOptional(e.target.checked)}
-                    />
-                  }
-                  label="Add me as optional guest"
-                />
-              </Stack>
-            )}
+            <EmailsToControl
+              id="scheduleInterviewOptionalParticipants"
+              label="Optional participant"
+              placeholder="Optional participant"
+              optionsList={optionalOptionsList()}
+              listValues={optionalToList}
+              onChange={(vals) => {
+                setOptionalToList(vals);
+                setSubmitError("");
+              }}
+            />
           </Grid>
 
           <Grid item xs={12} sm={4}>

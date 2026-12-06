@@ -12,6 +12,12 @@ namespace Database.models
         // environment variable fallback covers tools like Scaffold-DbContext.
         public static string? ConnectionString { get; set; }
 
+        // Every query calls new cvupdbContext(). Scaffold-DbContext with -NoOnConfiguring
+        // does not generate this constructor, so it lives here and survives a re-scaffold.
+        public cvupdbContext()
+        {
+        }
+
         public static string ResolveConnectionString() =>
             !string.IsNullOrWhiteSpace(ConnectionString)
                 ? ConnectionString

@@ -5,7 +5,8 @@ import { LayoutNotAuth } from "./layouts/LayoutNotAuth";
 import { Login } from "./pages/authentication/Login";
 import { Register } from "./pages/authentication/Register";
 import { ForgotPassword } from "./pages/authentication/ForgotPassword";
-import { Terms } from "./components/authentication/Terms";
+import { PrivacyPolicy } from "./pages/legal/PrivacyPolicy";
+import { TermsOfService } from "./pages/legal/TermsOfService";
 import { PasswordReset } from "./pages/authentication/PasswordReset";
 import { useStore } from "./Hooks/useStore";
 import { CompleteRegistration } from "./pages/authentication/CompleteRegistration";
@@ -67,7 +68,9 @@ const Router = () => {
           />
           <Route path="/forgot-password" element={<ForgotPassword />} />
           <Route path="/password-reset" element={<PasswordReset />} />
-          <Route path="/terms" element={<Terms />} />
+          {/* Public with or without a login: Google's OAuth consent screen links to them */}
+          <Route path="/terms" element={<TermsOfService />} />
+          <Route path="/privacy" element={<PrivacyPolicy />} />
         </Route>
         <Route path="*" element={<NotFound />} />
       </Routes>

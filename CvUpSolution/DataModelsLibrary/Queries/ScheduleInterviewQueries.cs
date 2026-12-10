@@ -158,5 +158,39 @@ namespace DataModelsLibrary.Queries
             dbContext.schedule_interviews.Remove(deleteScheduleInterview);
             await dbContext.SaveChangesAsync();
         }
+
+        /// <summary>
+        /// The Google Calendar event of the interview, and the user whose calendar holds it.
+        /// </summary>
+        public async Task<(string? eventId, int? userId)> GetGoogleEvent(int companyId, int scheduleInterviewId)
+        {
+            using var dbContext = new cvupdbContext();
+
+            var row = await dbContext.schedule_interviews
+                .AsNoTracking()
+                .Where(x => x.id == scheduleInterviewId && x.company_id == companyId)
+                .Select(x => new { x.google_event_id, x.google_event_user_id })
+                .FirstOrDefaultAsync();
+
+            return (row?.google_event_id, row?.google_event_user_id);
+        }
+
+        public async Task SetGoogleEvent(int companyId, int scheduleInterviewId, string? eventId, int? userId)
+        {
+            using var dbContext = new cvupdbContext();
+
+            var row = await dbContext.schedule_interviews
+                .FirstOrDefaultAsync(x => x.id == scheduleInterviewId && x.company_id == companyId);
+
+            if (row == null)
+            {
+                return;
+            }
+
+            row.google_event_id = eventId;
+            row.google_event_user_id = userId;
+
+            await dbContext.SaveChangesAsync();
+        }
     }
 }

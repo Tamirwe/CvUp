@@ -609,6 +609,7 @@ public partial class cvupdbContext : DbContext
                 .HasColumnType("jsonb");
             entity.Property(e => e.created_at).HasDefaultValueSql("now()");
             entity.Property(e => e.duration_minutes).HasDefaultValue(60);
+            entity.Property(e => e.google_event_id).HasMaxLength(1024);
             entity.Property(e => e.optional_participants)
                 .HasDefaultValueSql("'[]'::jsonb")
                 .HasColumnType("jsonb");
@@ -673,6 +674,7 @@ public partial class cvupdbContext : DbContext
             entity.Property(e => e.email).HasMaxLength(250);
             entity.Property(e => e.first_name).HasMaxLength(20);
             entity.Property(e => e.first_name_en).HasMaxLength(20);
+            entity.Property(e => e.google_email).HasMaxLength(255);
             entity.Property(e => e.last_name).HasMaxLength(20);
             entity.Property(e => e.last_name_en).HasMaxLength(20);
             entity.Property(e => e.log_info).HasMaxLength(1500);

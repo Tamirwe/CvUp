@@ -11,13 +11,15 @@ namespace CandsPositionsLibrary
         private IScheduleInterviewQueries _scheduleInterviewQueries;
         private IEmailService _emailService;
         private ICvsFilesService _cvsFilesService;
+        private IGoogleCalendarService _googleCalendarService;
 
         public ScheduleInterviewService(IScheduleInterviewQueries scheduleInterviewQueries, IEmailService emailService,
-            ICvsFilesService cvsFilesService)
+            ICvsFilesService cvsFilesService, IGoogleCalendarService googleCalendarService)
         {
             _scheduleInterviewQueries = scheduleInterviewQueries;
             _emailService = emailService;
             _cvsFilesService = cvsFilesService;
+            _googleCalendarService = googleCalendarService;
         }
 
         public async Task<ScheduleInterviewModel?> GetScheduleInterview(int companyId, int? positionId, int? candidateId)
@@ -36,7 +38,11 @@ namespace CandsPositionsLibrary
 
             if (user != null)
             {
-                await SendInvite(scheduleInterview, user, icsUid, 0, "REQUEST", cvAttachments);
+                scheduleInterview.id = scheduleInterviewId;
+
+                var isInUserCalendar = await SaveCalendarEvent(scheduleInterview, user, icsUid, 0);
+
+                await SendInvite(scheduleInterview, user, icsUid, 0, "REQUEST", isInUserCalendar, cvAttachments);
             }
 
             return scheduleInterviewId;
@@ -58,21 +64,26 @@ namespace CandsPositionsLibrary
 
             if (user != null)
             {
+                var isInUserCalendar = await SaveCalendarEvent(scheduleInterview, user, icsUid, sequence);
+
                 // "Hide recipients" was switched: the candidate moves to another meeting,
                 // so the meeting the candidate was in is cancelled for the candidate
                 if (wasHideRecipients != scheduleInterview.isHideRecipients)
                 {
                     await CancelCandidateMeeting(scheduleInterview, user, icsUid, sequence,
-                        wasHideRecipients, previousCandidates);
+                        wasHideRecipients, previousCandidates, isInUserCalendar);
                 }
 
-                await SendInvite(scheduleInterview, user, icsUid, sequence, "REQUEST", cvAttachments);
+                await SendInvite(scheduleInterview, user, icsUid, sequence, "REQUEST", isInUserCalendar, cvAttachments);
             }
         }
 
         public async Task CancelScheduleInterview(ScheduleInterviewModel scheduleInterview, UserModel? user)
         {
             var (icsUid, sequence, isHideRecipients, _) = await _scheduleInterviewQueries.GetIcsInfo(scheduleInterview.id);
+
+            // Read before the interview row is removed
+            var (eventId, eventUserId) = await _scheduleInterviewQueries.GetGoogleEvent(scheduleInterview.companyId, scheduleInterview.id);
 
             sequence++;
 
@@ -81,10 +92,82 @@ namespace CandsPositionsLibrary
 
             await _scheduleInterviewQueries.CancelScheduleInterview(scheduleInterview.id);
 
+            var isInUserCalendar = false;
+
+            if (!string.IsNullOrEmpty(eventId) && eventUserId.HasValue)
+            {
+                await _googleCalendarService.DeleteEvent(scheduleInterview.companyId, eventUserId.Value, eventId);
+
+                isInUserCalendar = user != null && eventUserId.Value == user.id;
+            }
+
             if (user != null)
             {
-                await SendInvite(scheduleInterview, user, icsUid, sequence, "CANCEL");
+                await SendInvite(scheduleInterview, user, icsUid, sequence, "CANCEL", isInUserCalendar);
             }
+        }
+
+        /// <summary>
+        /// Adds / updates the interview in a Google Calendar. An event that is already there
+        /// stays in the calendar that holds it, even when another user edits the interview;
+        /// a new event goes to the calendar of the user who sends it.
+        /// Returns true when the sending user has it in their own calendar, so they need no
+        /// email copy of the invite.
+        /// </summary>
+        private async Task<bool> SaveCalendarEvent(ScheduleInterviewModel scheduleInterview, UserModel user,
+            string icsUid, int sequence)
+        {
+            var (eventId, eventUserId) = await _scheduleInterviewQueries.GetGoogleEvent(scheduleInterview.companyId, scheduleInterview.id);
+
+            var calendarUserId = !string.IsNullOrEmpty(eventId) && eventUserId.HasValue ? eventUserId.Value : user.id;
+
+            var guests = InviteGuests(scheduleInterview, Organizer(user));
+
+            var savedEventId = await _googleCalendarService.SaveEvent(scheduleInterview.companyId, calendarUserId, eventId,
+                scheduleInterview, icsUid, sequence, guests.required, guests.optional);
+
+            if (savedEventId == null)
+            {
+                return false;
+            }
+
+            if (savedEventId != eventId || eventUserId != calendarUserId)
+            {
+                await _scheduleInterviewQueries.SetGoogleEvent(scheduleInterview.companyId, scheduleInterview.id, savedEventId, calendarUserId);
+            }
+
+            return calendarUserId == user.id;
+        }
+
+        /// <summary>
+        /// The guests of the invite. The organizer is never one of them: the ics already has
+        /// the organizer as CHAIR, and listing the same address twice makes some clients drop
+        /// the invite. isOrganizerGuest says whether the user asked to be invited too.
+        /// </summary>
+        private (List<EmailAddress> candidates, List<EmailAddress> required, List<EmailAddress> optional, bool isOrganizerGuest)
+            InviteGuests(ScheduleInterviewModel scheduleInterview, EmailAddress organizer)
+        {
+            var allGuests = scheduleInterview.candidates
+                .Concat(scheduleInterview.contacts)
+                .Concat(scheduleInterview.optionalParticipants)
+                .Where(x => !string.IsNullOrWhiteSpace(x.Address));
+
+            var isOrganizerGuest = scheduleInterview.isAddMeAsOptionalGuest || allGuests.Any(x => IsSameAddress(x, organizer));
+
+            var candidateGuests = DistinctGuests(scheduleInterview.candidates)
+                .Where(x => !IsSameAddress(x, organizer))
+                .ToList();
+
+            var requiredGuests = DistinctGuests(scheduleInterview.candidates.Concat(scheduleInterview.contacts))
+                .Where(x => !IsSameAddress(x, organizer))
+                .ToList();
+
+            // A guest that is already invited as required is not invited again as optional
+            var optionalGuests = DistinctGuests(scheduleInterview.optionalParticipants)
+                .Where(x => !IsSameAddress(x, organizer) && !requiredGuests.Any(y => IsSameAddress(x, y)))
+                .ToList();
+
+            return (candidateGuests, requiredGuests, optionalGuests, isOrganizerGuest);
         }
 
         // Same as the contact email - the cv goes out as a pdf with the company logo
@@ -125,10 +208,12 @@ namespace CandsPositionsLibrary
         /// The user gets the cancellation too when a copy of the candidate meeting was sent to them.
         /// </summary>
         private async Task CancelCandidateMeeting(ScheduleInterviewModel scheduleInterview, UserModel user,
-            string icsUid, int sequence, bool wasHideRecipients, List<EmailAddress> previousCandidates)
+            string icsUid, int sequence, bool wasHideRecipients, List<EmailAddress> previousCandidates, bool isInUserCalendar)
         {
             var organizer = Organizer(user);
-            var candidates = DistinctGuests(previousCandidates);
+            var candidates = DistinctGuests(previousCandidates)
+                .Where(x => !IsSameAddress(x, organizer))
+                .ToList();
 
             if (!candidates.Any())
             {
@@ -142,7 +227,7 @@ namespace CandsPositionsLibrary
             {
                 uid = CandidateIcsUid(icsUid);
 
-                if (scheduleInterview.optionalParticipants.Any(x => !string.IsNullOrWhiteSpace(x.Address) && IsSameAddress(x, organizer)))
+                if (!isInUserCalendar && InviteGuests(scheduleInterview, organizer).isOrganizerGuest)
                 {
                     to.Add(organizer);
                 }
@@ -155,27 +240,23 @@ namespace CandsPositionsLibrary
                 InviteBody(scheduleInterview, user, true), icsContent, "CANCEL", organizer, user, null);
         }
 
+        /// <summary>
+        /// isInUserCalendar: the interview is already in the user's own Google Calendar,
+        /// so the user gets no email copy. Without it the user still gets the copy they asked for,
+        /// as before (their calendar ignores it, they are its organizer, but they see the email).
+        /// </summary>
         private async Task SendInvite(ScheduleInterviewModel scheduleInterview, UserModel user,
-            string icsUid, int sequence, string method, List<AttachmentModel>? cvAttachments = null)
+            string icsUid, int sequence, string method, bool isInUserCalendar, List<AttachmentModel>? cvAttachments = null)
         {
             var organizer = Organizer(user);
 
-            var candidateGuests = DistinctGuests(scheduleInterview.candidates);
-            var requiredGuests = DistinctGuests(scheduleInterview.candidates.Concat(scheduleInterview.contacts));
+            var (candidateGuests, requiredGuests, optionalGuests, isOrganizerGuest) = InviteGuests(scheduleInterview, organizer);
 
-            var optional = scheduleInterview.optionalParticipants.ToList();
+            var organizerCopy = isOrganizerGuest && !isInUserCalendar
+                ? new List<EmailAddress> { organizer }
+                : new List<EmailAddress>();
 
-            if (scheduleInterview.isAddMeAsOptionalGuest)
-            {
-                optional.Add(organizer);
-            }
-
-            // A guest that is already invited as required is not invited again as optional
-            var optionalGuests = DistinctGuests(optional)
-                .Where(x => !requiredGuests.Any(y => IsSameAddress(x, y)))
-                .ToList();
-
-            if (!requiredGuests.Any() && !optionalGuests.Any())
+            if (!requiredGuests.Any() && !optionalGuests.Any() && !organizerCopy.Any())
             {
                 return;
             }
@@ -197,24 +278,24 @@ namespace CandsPositionsLibrary
                     .Where(x => !candidateGuests.Any(y => IsSameAddress(x, y)))
                     .ToList();
 
-                if (contactGuests.Any() || optionalGuests.Any())
+                if (contactGuests.Any() || optionalGuests.Any() || organizerCopy.Any())
                 {
                     var contactsIcs = BuildIcs(scheduleInterview, organizer, contactGuests, optionalGuests,
                         icsUid, sequence, method);
 
-                    await SendInviteEmail(contactGuests.Concat(optionalGuests).ToList(), subject, body,
+                    await SendInviteEmail(contactGuests.Concat(optionalGuests).Concat(organizerCopy).ToList(), subject, body,
                         contactsIcs, method, organizer, user, cvAttachments);
                 }
 
                 // The candidate meeting: only the candidate and the user (the organizer), without the cv.
-                // The user gets a copy when the user is an optional participant.
+                // The user gets a copy when the user asked to be invited.
                 if (candidateGuests.Any())
                 {
                     var candidateIcs = BuildIcs(scheduleInterview, organizer, candidateGuests, new List<EmailAddress>(),
                         CandidateIcsUid(icsUid), sequence, method);
 
                     var candidateTo = candidateGuests
-                        .Concat(optionalGuests.Where(x => IsSameAddress(x, organizer)))
+                        .Concat(organizerCopy)
                         .ToList();
 
                     await SendInviteEmail(candidateTo, subject, body, candidateIcs, method, organizer, user, null);
@@ -226,7 +307,7 @@ namespace CandsPositionsLibrary
             var icsContent = BuildIcs(scheduleInterview, organizer, requiredGuests, optionalGuests,
                 icsUid, sequence, method);
 
-            var allGuests = requiredGuests.Concat(optionalGuests).ToList();
+            var allGuests = requiredGuests.Concat(optionalGuests).Concat(organizerCopy).ToList();
 
             if (cvAttachments == null)
             {

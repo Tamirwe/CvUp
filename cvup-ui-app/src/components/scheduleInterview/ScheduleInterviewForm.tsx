@@ -10,6 +10,7 @@ import {
   Select,
   Stack,
   TextField,
+  Typography,
 } from "@mui/material";
 import { AdapterDateFns } from "@mui/x-date-pickers/AdapterDateFns";
 import { LocalizationProvider } from "@mui/x-date-pickers";
@@ -74,7 +75,7 @@ const newScheduleInterview: IScheduleInterview = {
 };
 
 export const ScheduleInterviewForm = observer(({ isOpen, onClose }: IProps) => {
-  const { authStore, scheduleInterviewStore, candsStore, customersContactsStore, generalStore, positionsStore } =
+  const { scheduleInterviewStore, candsStore, customersContactsStore, generalStore, positionsStore } =
     useStore();
   const [formModel, setFormModel] = useState<IScheduleInterview>({
     ...newScheduleInterview,
@@ -129,8 +130,7 @@ export const ScheduleInterviewForm = observer(({ isOpen, onClose }: IProps) => {
     }
   };
 
-  // Same as ContactEmailSender - the position contacts are auto selected,
-  // out of the contacts of the position customer
+  // The options are the contacts of the position customer (all contacts without a position)
   const fillContactsList = () => {
     let contacts = customersContactsStore.contactsListSorted;
 
@@ -154,19 +154,26 @@ export const ScheduleInterviewForm = observer(({ isOpen, onClose }: IProps) => {
 
     setContactsOptionsList(optionsList || []);
 
-    const toList = positionsStore.candDisplayPosition?.contactsIds?.map((id) => {
-      const contact = customersContactsStore.getContactById(id);
-
-      return {
+    // The default contact is the first contact of the position, or when the position
+    // has none, the first contact of its customer
+    const positionContacts = (positionsStore.candDisplayPosition?.contactsIds || [])
+      .map((id) => customersContactsStore.getContactById(id))
+      .filter((contact) => contact?.email)
+      .map((contact) => ({
         Address: contact.email || "",
         Name: `${contact.firstName || ""} ${contact.lastName || ""} - ${
           contact.customerName || ""
         }`,
-      };
-    });
+      }));
+
+    const customerContacts = positionsStore.candDisplayPosition
+      ? optionsList.filter((x) => x.Address)
+      : [];
+
+    const defaultContact = positionContacts[0] || customerContacts[0];
 
     if (!isLoadedScheduleInterview.current) {
-      setContactsToList(toList || []);
+      setContactsToList(defaultContact ? [defaultContact] : []);
     }
   };
 
@@ -184,33 +191,6 @@ export const ScheduleInterviewForm = observer(({ isOpen, onClose }: IProps) => {
 
   const candidateId = candsStore.candDisplay?.candidateId;
   const positionId = candDisplayPosition?.id;
-
-  const currentUser = authStore.currentUser;
-
-  const currentUserGuest = (): IEmailsAddress | null => {
-    if (!currentUser?.email) {
-      return null;
-    }
-
-    const name = `${currentUser.firstName || ""} ${currentUser.lastName || ""}`.trim();
-
-    return { Name: name || currentUser.email, Address: currentUser.email };
-  };
-
-  // The current user is offered too, so they can be added back after being removed
-  const optionalOptionsList = (): IEmailsAddress[] => {
-    const me = currentUserGuest();
-    const myAddress = currentUser?.email.toLowerCase();
-
-    if (
-      !me ||
-      contactsOptionsList.some((x) => x.Address?.toLowerCase() === myAddress)
-    ) {
-      return contactsOptionsList;
-    }
-
-    return [me, ...contactsOptionsList];
-  };
 
   // The api serializes with camelCase, the emails control works with Name / Address
   const toGuests = (guests?: IEmailsAddress[]): IEmailsAddress[] => {
@@ -265,9 +245,7 @@ export const ScheduleInterviewForm = observer(({ isOpen, onClose }: IProps) => {
         startTime: defaultStartTime(),
       });
       setIsSubjectEdited(false);
-      // The current user is an optional guest by default
-      const me = currentUserGuest();
-      setOptionalToList(me ? [me] : []);
+      setOptionalToList([]);
       setIsHideRecipients(false);
       addCandidateEmail();
       fillContactsList();
@@ -279,6 +257,40 @@ export const ScheduleInterviewForm = observer(({ isOpen, onClose }: IProps) => {
       loadScheduleInterview();
     }
   }, [isOpen, positionId, candidateId]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  useEffect(() => {
+    if (isOpen) {
+      scheduleInterviewStore.getGoogleCalendarStatus();
+    }
+  }, [isOpen]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  const googleCalendarStatus = scheduleInterviewStore.googleCalendarStatus;
+
+  const connectGoogleCalendar = async () => {
+    const isStarted = await scheduleInterviewStore.connectGoogleCalendar();
+
+    if (!isStarted) {
+      generalStore.alertSnackbar("error", "Failed to connect Google Calendar");
+    }
+  };
+
+  const disconnectGoogleCalendar = async () => {
+    const isDisconnect = await generalStore.alertConfirmDialog(
+      AlertConfirmDialogEnum.Confirm,
+      "Disconnect Google Calendar",
+      "New interviews will no longer be added to your Google Calendar. Interviews already there stay."
+    );
+
+    if (!isDisconnect) {
+      return;
+    }
+
+    const res = await scheduleInterviewStore.disconnectGoogleCalendar();
+
+    if (!res.isSuccess) {
+      generalStore.alertSnackbar("error", "Failed to disconnect Google Calendar");
+    }
+  };
 
   // A different position / candidate is a different interview,
   // so the generated subject takes over again
@@ -423,6 +435,39 @@ export const ScheduleInterviewForm = observer(({ isOpen, onClose }: IProps) => {
     <form noValidate spellCheck="false" >
       <LocalizationProvider dateAdapter={AdapterDateFns}>
         <Grid container spacing={2} >
+          {googleCalendarStatus?.isConfigured && (
+            <Grid item xs={12} mt={1}>
+              <Stack direction="row" alignItems="center" gap={1} flexWrap="wrap">
+                {googleCalendarStatus.isConnected ? (
+                  <>
+                    <Typography variant="body2" color="success.main">
+                      {`Google Calendar connected${
+                        googleCalendarStatus.email ? ` (${googleCalendarStatus.email})` : ""
+                      }. The interview will be added to it when you schedule it.`}
+                    </Typography>
+                    <Button size="small" color="secondary" onClick={() => disconnectGoogleCalendar()}>
+                      Disconnect
+                    </Button>
+                  </>
+                ) : (
+                  <>
+                    <Button
+                      size="small"
+                      variant="outlined"
+                      color="secondary"
+                      onClick={() => connectGoogleCalendar()}
+                    >
+                      Connect Google Calendar
+                    </Button>
+                    <Typography variant="body2" color="text.secondary">
+                      to add the interviews you schedule to your calendar
+                    </Typography>
+                  </>
+                )}
+              </Stack>
+            </Grid>
+          )}
+
           <Grid item xs={12} mt={1}>
             <FormControlLabel
               control={
@@ -485,7 +530,7 @@ export const ScheduleInterviewForm = observer(({ isOpen, onClose }: IProps) => {
               id="scheduleInterviewOptionalParticipants"
               label="Optional participant"
               placeholder="Optional participant"
-              optionsList={optionalOptionsList()}
+              optionsList={contactsOptionsList}
               listValues={optionalToList}
               onChange={(vals) => {
                 setOptionalToList(vals);

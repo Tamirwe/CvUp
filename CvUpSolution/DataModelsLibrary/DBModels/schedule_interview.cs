@@ -40,4 +40,8 @@ public partial class schedule_interview
     public DateTime updated_at { get; set; }
 
     public bool is_hide_recipients { get; set; }
+
+    public string? google_event_id { get; set; }
+
+    public int? google_event_user_id { get; set; }
 }

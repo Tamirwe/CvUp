@@ -39,6 +39,10 @@ public partial class user
 
     public string? mail_password { get; set; }
 
+    public string? google_email { get; set; }
+
+    public string? google_refresh_token { get; set; }
+
     public virtual ICollection<auth_out_email> auth_out_emails { get; set; } = new List<auth_out_email>();
 
     public virtual company company { get; set; } = null!;

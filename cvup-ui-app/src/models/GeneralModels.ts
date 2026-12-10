@@ -333,6 +333,13 @@ export interface IScheduleInterviewSend {
   attachCvs?: IAttachCv[];
 }
 
+export interface IGoogleCalendarStatus {
+  // The Google client is set in the API .env, without it the feature is hidden
+  isConfigured: boolean;
+  isConnected: boolean;
+  email?: string;
+}
+
 export interface IScheduleInterview {
   id: number;
   subject: string;

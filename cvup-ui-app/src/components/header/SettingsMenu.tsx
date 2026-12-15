@@ -14,12 +14,14 @@ import { CiLogout, CiSettings } from "react-icons/ci";
 import {
   MdDelete,
   MdGroup,
+  MdHome,
   MdOutlineDelete,
   MdOutlineDescription,
   MdOutlineTextSnippet,
   MdRule,
 } from "react-icons/md";
 import { useNavigate } from "react-router-dom";
+import { isMobile } from "react-device-detect";
 import { useStore } from "../../Hooks/useStore";
 import {
   AlertConfirmDialogEnum,
@@ -109,6 +111,21 @@ export const SettingsMenu = ({ withLabel = false }: IProps) => {
           {`${authStore.currentUser?.firstName} ${authStore.currentUser?.lastName}`}
         </MenuItem>
         <Divider />
+        {/* the mobile layout has no logo to click */}
+        {isMobile && (
+          <MenuItem
+            onClick={() => {
+              generalStore.leftDrawerOpen = false;
+              generalStore.rightDrawerOpen = false;
+              navigate("/");
+            }}
+          >
+            <Avatar>
+              <MdHome />
+            </Avatar>
+            Home
+          </MenuItem>
+        )}
         <MenuItem
           onClick={() => {
             generalStore.showRestoreReviewDialog =

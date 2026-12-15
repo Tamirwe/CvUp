@@ -1,5 +1,5 @@
 import { Box, Drawer, Grid } from "@mui/material";
-import { Outlet } from "react-router-dom";
+import { Link, Outlet } from "react-router-dom";
 import { Header } from "../components/header/Header";
 import { HeaderNav } from "../components/header/HeaderNav";
 import { observer } from "mobx-react";
@@ -28,14 +28,13 @@ export const CvsDashboardBrowserLayout = observer(() => {
                       zIndex: 1291,
                     }}
                   >
-                    <img
-                      src={logo}
-                      alt="CvUp"
-                      style={{
-                        width: "5rem",
-                        flexShrink: 0,
-                      }}
-                    />
+                    <Link to="/" aria-label="Home" style={{ flexShrink: 0 }}>
+                      <img
+                        src={logo}
+                        alt="CvUp"
+                        style={{ width: "5rem", display: "block" }}
+                      />
+                    </Link>
                     <div style={{ position: "relative", top: "4px" }}>
                       <HeaderNav />
                     </div>

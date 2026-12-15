@@ -23,6 +23,9 @@ const CvsDashboardLayout = lazy(() =>
     default: m.CvsDashboardLayout,
   }))
 );
+const Home = lazy(() =>
+  import("./pages/Home").then((m) => ({ default: m.Home }))
+);
 const Dashboard = lazy(() =>
   import("./pages/Dashboard").then((m) => ({ default: m.Dashboard }))
 );
@@ -61,7 +64,7 @@ const Router = () => {
         <Route element={<AuthRoutes />}>
           <Route element={<CvsDashboardLayout />}>
             <Route element={<PageSuspense />}>
-              <Route path="/" element={<Dashboard />} />
+              <Route path="/" element={<Home />} />
               <Route path="/cv" element={<CvPage />} />
               <Route path="/position/:pid" element={<Position />} />
               <Route path="/dashboard" element={<Dashboard />} />

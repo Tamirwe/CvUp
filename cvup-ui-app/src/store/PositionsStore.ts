@@ -34,6 +34,16 @@ export class PositionsStore {
     this.positionsList = [];
   }
 
+  // From the full list, so the search in the positions tab does not affect it
+  get recentPositions() {
+    return [...(this.positionsList ?? [])]
+      .sort(
+        (a, b) =>
+          new Date(b.updated).getTime() - new Date(a.updated).getTime(),
+      )
+      .slice(0, 8);
+  }
+
   get selectedPosition() {
     return this.positionSelected;
   }

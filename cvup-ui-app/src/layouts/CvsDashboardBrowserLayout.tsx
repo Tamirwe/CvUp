@@ -5,7 +5,7 @@ import { HeaderNav } from "../components/header/HeaderNav";
 import { observer } from "mobx-react";
 import { CandsListsTabs } from "../candsLists/tabs/CandsListsTabs";
 import { LeftListsContainer } from "../components/containers/LeftListsContainer";
-import logo from "../assets/images/CvUpLogo2.png";
+import { Logo } from "../components/Logo";
 
 export const CvsDashboardBrowserLayout = observer(() => {
   return (
@@ -29,11 +29,7 @@ export const CvsDashboardBrowserLayout = observer(() => {
                     }}
                   >
                     <Link to="/" aria-label="Home" style={{ flexShrink: 0 }}>
-                      <img
-                        src={logo}
-                        alt="CvUp"
-                        style={{ width: "5rem", display: "block" }}
-                      />
+                      <Logo style={{ width: "5rem" }} />
                     </Link>
                     <div style={{ position: "relative", top: "4px" }}>
                       <HeaderNav />
@@ -43,9 +39,9 @@ export const CvsDashboardBrowserLayout = observer(() => {
               </Grid>
               <LeftListsContainer />
             </Grid>
-            <Grid item xs={16} sx={{ backgroundColor: "#fff" }}>
+            <Grid item xs={16} sx={{ backgroundColor: "var(--surface)" }}>
               <Grid container spacing={0}>
-                <Grid item xs={12}>
+                <Grid item xs={12} sx={{ backgroundColor: "var(--page)" }}>
                   <Header />
                 </Grid>
               </Grid>

@@ -118,7 +118,7 @@ export const FoldersList = observer(() => {
       <div className={styles.iconsDiv}>
         <IconButton
           size="small"
-          sx={{ color: "#dfdfdf" }}
+          sx={{ color: "var(--icon-faint)" }}
           onClick={() => handleEditFolderClick(folder)}
         >
           <CiEdit />
@@ -135,7 +135,7 @@ export const FoldersList = observer(() => {
         ) : (
           <IconButton
             size="small"
-            sx={{ color: "#dfdfdf" }}
+            sx={{ color: "var(--icon-faint)" }}
             onClick={(event) => handleAttachClick(event, folder)}
           >
             <MdPersonAddAlt1 />

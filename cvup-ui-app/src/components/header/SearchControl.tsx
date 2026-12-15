@@ -14,11 +14,11 @@ import { useStore } from "../../Hooks/useStore";
 const Search = styled("div")(({ theme }) => ({
   position: "relative",
   borderRadius: "19px",
-  backgroundColor: "#e7e7e742",
+  backgroundColor: "var(--search)",
   display: "flex",
   padding: " 8px 0",
   "&:hover": {
-    backgroundColor: "#dddddd69",
+    backgroundColor: "var(--search-hover)",
   },
   marginLeft: 0,
   width: "100%",
@@ -35,7 +35,7 @@ const SearchIconWrapper = styled("div")(({ theme }) => ({
   display: "flex",
   alignItems: "center",
   justifyContent: "center",
-  color: "#0000008a",
+  color: "var(--icon-search)",
   fontSize: "1.5rem",
   zIndex: 999,
 }));
@@ -49,7 +49,7 @@ const IconWrapper = styled("div")(({ theme }) => ({
   display: "flex",
   alignItems: "center",
   justifyContent: "center",
-  color: "#0000008a",
+  color: "var(--icon-search)",
   fontSize: "1.5rem",
   zIndex: 999,
 }));

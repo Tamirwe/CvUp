@@ -9,12 +9,15 @@ import {
   MenuItem,
 } from "@mui/material";
 import { useState } from "react";
+import { observer } from "mobx-react";
 
 import { CiLogout, CiSettings } from "react-icons/ci";
 import {
+  MdDarkMode,
   MdDelete,
   MdGroup,
   MdHome,
+  MdLightMode,
   MdOutlineDelete,
   MdOutlineDescription,
   MdOutlineTextSnippet,
@@ -34,7 +37,7 @@ interface IProps {
   withLabel?: boolean;
 }
 
-export const SettingsMenu = ({ withLabel = false }: IProps) => {
+export const SettingsMenu = observer(({ withLabel = false }: IProps) => {
   const { generalStore, authStore, candsStore } = useStore();
   const navigate = useNavigate();
 
@@ -231,6 +234,14 @@ export const SettingsMenu = ({ withLabel = false }: IProps) => {
           Send Contract to Customer
         </MenuItem>
         {!withLabel && (
+          <MenuItem onClick={() => generalStore.toggleNightMode()}>
+            <Avatar>
+              {generalStore.nightMode ? <MdLightMode /> : <MdDarkMode />}
+            </Avatar>
+            {generalStore.nightMode ? "Light mode" : "Night mode"}
+          </MenuItem>
+        )}
+        {!withLabel && (
           <MenuItem
             onClick={() => {
               authStore.logout();
@@ -246,4 +257,4 @@ export const SettingsMenu = ({ withLabel = false }: IProps) => {
       </Menu>
     </>
   );
-};
+});

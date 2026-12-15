@@ -23,7 +23,7 @@
   direction: rtl;
   align-items: center;
   margin-left: 0.5rem;
-  color: #454343;
+  color: var(--text-soft);
   font-weight: 500;
   font-size: 0.875rem;
   // &.isMobile{
@@ -52,7 +52,7 @@
 }
 
 .listItemSelected:hover {
-  color: rgb(35, 112, 226) !important;
+  color: var(--text-selected-hover) !important;
 }
 
 .listItemPosStages {
@@ -68,9 +68,9 @@
   // font-weight: 700;
   // text-decoration: underline;
   // font-size: 0.9rem;
-  border: 1px #bfbfbf dashed;
+  border: 1px var(--line-dashed) dashed;
 }
 
 .poslistItemCurrent {
-  border: 1px #28674b dashed;
+  border: 1px var(--line-green) dashed;
 }

@@ -11,11 +11,11 @@ function App() {
   const [rootStore] = useState(() => new RootStore());
 
   return (
-    <ThemeCustomization>
-      <StoreProvider store={rootStore}>
+    <StoreProvider store={rootStore}>
+      <ThemeCustomization>
         <Router />
-      </StoreProvider>
-    </ThemeCustomization>
+      </ThemeCustomization>
+    </StoreProvider>
   );
 }
 

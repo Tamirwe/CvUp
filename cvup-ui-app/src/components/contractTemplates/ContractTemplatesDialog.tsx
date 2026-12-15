@@ -271,7 +271,11 @@ export const ContractTemplatesDialog = observer(({ isOpen, onClose }: IProps) =>
           <Box sx={{ flexGrow: 1, minWidth: 0, height: "65vh", overflow: "auto" }}>
             {previewUrl ? (
               <Worker workerUrl="https://unpkg.com/pdfjs-dist@3.1.81/build/pdf.worker.min.js">
-                <Viewer key={previewUrl} fileUrl={previewUrl} />
+                <Viewer
+                  key={previewUrl}
+                  fileUrl={previewUrl}
+                  theme={generalStore.nightMode ? "dark" : "light"}
+                />
               </Worker>
             ) : (
               <Typography color="text.secondary" sx={{ pt: 2, textAlign: "center" }}>

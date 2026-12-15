@@ -11,7 +11,10 @@ import GeneralApi from "./api/GeneralApi";
 import { RootStore } from "./RootStore";
 import { AlertColor } from "@mui/material";
 
+const NIGHT_MODE = "nightMode";
+
 export class GeneralStore {
+  nightMode: boolean = localStorage.getItem(NIGHT_MODE) === "true";
   private generalApi;
   private searchTermsListLoaded: boolean = false;
   hrCompaniesList: IIdName[] = [];
@@ -47,6 +50,19 @@ export class GeneralStore {
   alertConfirmDialogMessage: string = "";
   alertSnackbarType?: AlertColor = "success";
   alertSnackbarMessage = "";
+
+  toggleNightMode() {
+    this.nightMode = !this.nightMode;
+    localStorage.setItem(NIGHT_MODE, String(this.nightMode));
+  }
+
+  // The stage colors were chosen for a white background. In night mode the dark
+  // ones are lightened for display, keeping their hue.
+  readableColor(color?: string) {
+    return this.nightMode && color
+      ? `oklch(from ${color} max(l, 0.75) c h)`
+      : color;
+  }
 
   get alertConfirmDialogOpen() {
     return this.isAlertConfirmDialogOpen;

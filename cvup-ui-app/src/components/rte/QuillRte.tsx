@@ -97,7 +97,7 @@ export const QuillRte = observer(
 
     return (
       <ReactQuill
-        style={{ backgroundColor: "#fff" }}
+        className="emailPaper"
         ref={(el) => {
           if (el) {
             const quillEditor = el.getEditor();

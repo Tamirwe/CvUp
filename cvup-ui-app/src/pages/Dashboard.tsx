@@ -26,7 +26,7 @@ import { isMobile } from "react-device-detect";
 export const Dashboard = observer(() => {
   const navigate = useNavigate();
 
-  const { candsStore, positionsStore, customersContactsStore } = useStore();
+  const { candsStore, positionsStore, generalStore } = useStore();
 
   const [stageType, setStageType] = useState<string>("accepted");
   const [totalRows, setTotalRows] = useState<string>("");
@@ -49,7 +49,7 @@ export const Dashboard = observer(() => {
     }
   }, [candsStore.candsReportData]);
 
-  const itemColors = [
+  const lightColors = [
     "#feeaff",
     "#eaffec",
     "#fff6ea",
@@ -69,6 +69,22 @@ export const Dashboard = observer(() => {
     "#f8eaff",
     "#eafffb",
   ];
+
+  const nightColors = [
+    "#3a2340",
+    "#1f3a2a",
+    "#40321d",
+    "#22305a",
+    "#42252c",
+    "#393c1c",
+    "#1c3748",
+    "#33234a",
+    "#1d3b3a",
+  ];
+
+  const itemColors = generalStore.nightMode
+    ? [...nightColors, ...nightColors]
+    : lightColors;
 
   return (
     <Grid container>
@@ -116,10 +132,10 @@ export const Dashboard = observer(() => {
                           }}
                         >
                           <div
-                            style={{ fontWeight: 700, color: "#616161" }}
+                            style={{ fontWeight: 700, color: "var(--text-count)" }}
                           >{`Today: ${item.todayCount}`}</div>
                           <div
-                            style={{ fontWeight: 700, color: "#8f8f8f" }}
+                            style={{ fontWeight: 700, color: "var(--text-count-soft)" }}
                           >{`Yesterday: ${item.yesterdayCount}`}</div>
                         </div>
                       </div>

@@ -194,7 +194,7 @@ export const CustomerContacts = observer(
             <ListItem
               key={contact.id}
               selected={contact.id === formModel?.id}
-              sx={{ borderBottom: "1px solid #f1f1f1" }}
+              sx={{ borderBottom: "1px solid var(--line)" }}
               secondaryAction={
                 <Stack direction="row">
                   <IconButton

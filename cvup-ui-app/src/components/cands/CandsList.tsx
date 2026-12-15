@@ -98,9 +98,9 @@ export const CandsList = observer(
       if (cand.isBlackList) {
         color = "#ff229b";
       } else if (posStage) {
-        color = candsStore.findStageColor(posStage._tp);
+        color = candsStore.findStageColor(posStage._tp) || "";
       } else if (!cand.isSeen) {
-        color = "green";
+        color = generalStore.readableColor("green") || "";
       }
 
       return color;
@@ -304,7 +304,7 @@ export const CandsList = observer(
                               [styles.listItemCity]: true,
                               [styles.isMobile]: isMobile,
                             })}
-                            style={{ color: "#a38c14" }}
+                            style={{ color: "var(--text-gold)" }}
                           >
                             {`(${[
                               cand.seniorityHeAI,
@@ -324,7 +324,7 @@ export const CandsList = observer(
                             style={{
                               fontSize: "0.9rem",
                               fontWeight: "normal",
-                              color: "#2b5a7d",
+                              color: "var(--text-blue-grey)",
                               whiteSpace: "normal",
                               wordBreak: "break-word",
                               textAlign: "right",
@@ -341,7 +341,7 @@ export const CandsList = observer(
                               width: "100%",
                               fontSize: "0.85rem",
                               fontWeight: "normal",
-                              color: "#444444",
+                              color: "var(--text-soft)",
                               borderCollapse: "collapse",
                               marginTop: "0.3rem",
                             }}
@@ -354,7 +354,7 @@ export const CandsList = observer(
                                       padding: "1px 4px",
                                       fontWeight: "500",
                                       textAlign: "right",
-                                      color: "#007edb",
+                                      color: "var(--text-blue)",
                                     }}
                                   >
                                     {w.company}
@@ -363,7 +363,7 @@ export const CandsList = observer(
                                     style={{
                                       padding: "1px 4px",
                                       textAlign: "right",
-                                      color: "#2a6ab5",
+                                      color: "var(--text-blue-deep)",
                                     }}
                                   >
                                     {w.title_he}

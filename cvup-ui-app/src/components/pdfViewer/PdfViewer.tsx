@@ -98,7 +98,9 @@ export const PdfViewer = observer(() => {
   return (
     <Worker workerUrl="https://unpkg.com/pdfjs-dist@3.1.81/build/pdf.worker.min.js">
     <div
-      className="rpv-core__viewer"
+      className={`rpv-core__viewer ${
+        generalStore.nightMode ? "rpv-core__viewer--dark" : ""
+      }`}
       style={{
         // border: "1px solid rgba(0, 0, 0, 0.3)",
         border: "0",
@@ -116,7 +118,8 @@ export const PdfViewer = observer(() => {
               alignItems: "center",
               // backgroundColor: "#f1f1f1",
               // border: "1px solid rgba(0, 0, 0, 0.2)",
-              // borderRadius: "2px",
+              backgroundColor: "var(--pdf-toolbar)",
+              borderRadius: "4px",
               bottom: "5px",
               display: "flex",
               left: "50%",
@@ -244,6 +247,7 @@ export const PdfViewer = observer(() => {
             renderError={renderError}
             theme={{
               direction: TextDirection.RightToLeft,
+              theme: generalStore.nightMode ? "dark" : "light",
             }}
             // httpHeaders={{
             //   Authorization: `Bearer ${localStorage.getItem("jwt")}`,

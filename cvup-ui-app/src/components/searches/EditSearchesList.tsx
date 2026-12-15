@@ -28,7 +28,7 @@ export const EditSearchesList = observer(({ onApplySearch }: IProps) => {
         return (
           <ListItemButton
             key={item.id}
-            sx={{ borderBottom: "1px solid #f1f1f1", textAlign: "right" }}
+            sx={{ borderBottom: "1px solid var(--line)", textAlign: "right" }}
             onClick={() => {
               onApplySearch({
                 value: item.value,
@@ -43,13 +43,13 @@ export const EditSearchesList = observer(({ onApplySearch }: IProps) => {
                 e.preventDefault();
                 candsStore.deleteSearch(item);
               }}
-              sx={{ color: "#d7d2d2" }}
+              sx={{ color: "var(--icon-faint)" }}
             >
               <MdOutlineDelete />
             </IconButton>
             <IconButton
               title="Saved Searches"
-              sx={{ color: "#d7d2d2" }}
+              sx={{ color: "var(--icon-faint)" }}
               onClick={(e) => {
                 e.stopPropagation();
                 e.preventDefault();

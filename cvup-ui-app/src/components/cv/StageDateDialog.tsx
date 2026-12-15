@@ -33,7 +33,7 @@ export const StageDateDialog = ({
       <DialogContent>
         <LocalizationProvider dateAdapter={AdapterDateFns}>
           <DateCalendar
-            sx={{ border: "1px solid #e1eaff" }}
+            sx={{ border: "1px solid var(--line-blue)" }}
             onChange={(newValue) => {
               const newDate = newValue as Date;
               onNewStageDate(

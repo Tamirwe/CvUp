@@ -1,6 +1,6 @@
 import { Box, Container, Grid, Link as MuiLink, Stack, Typography, useTheme } from "@mui/material";
 import { Link } from "react-router-dom";
-import logo from "../../assets/images/CvUpLogo2.png";
+import { Logo } from "../../components/Logo";
 import { AuthCardWrapper } from "../../components/authentication/AuthCardWrapper";
 import { LoginWrapper } from "../../components/authentication/LoginWrapper";
 import { PublicFooter } from "../../components/public/PublicFooter";
@@ -29,7 +29,7 @@ export const Login = () => {
         <Grid container spacing={{ xs: 2, md: 8 }} alignItems="center">
           <Grid item xs={12} md={6} order={{ xs: 2, md: 1 }}>
             <Box sx={{ px: { xs: 2.5, md: 0 } }}>
-              <img src={logo} alt="CvUp" style={{ height: 56, display: "block" }} />
+              <Logo style={{ height: 56 }} />
               <Typography
                 component="h1"
                 sx={{

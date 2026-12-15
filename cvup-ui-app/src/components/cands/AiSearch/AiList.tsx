@@ -77,10 +77,10 @@ export const AiList = observer(({ candsListData, candsSource }: IProps) => {
                     }}
                   >
                     <div>
-                      <span style={{ color: "#312f2f", fontSize: "0.625rem" }}>
+                      <span style={{ color: "var(--text-strong)", fontSize: "0.625rem" }}>
                         {cand.score}
                       </span>
-                      <span style={{ color: "#a38c14", fontWeight: "bold" }}>
+                      <span style={{ color: "var(--text-gold)", fontWeight: "bold" }}>
                         {`${cand.nameAI ? ` - ${cand.nameAI}` : ` - ${cand.firstName} ${cand.lastName}`}`}
                       </span>
                       <span style={{ color: "#9b9b9b" }}>
@@ -93,7 +93,7 @@ export const AiList = observer(({ candsListData, candsSource }: IProps) => {
                     <div
                       style={{
                         whiteSpace: "normal",
-                        color: "gray",
+                        color: "var(--text-muted)",
                         paddingTop: "4px",
                       }}
                     >
@@ -101,7 +101,7 @@ export const AiList = observer(({ candsListData, candsSource }: IProps) => {
                     </div>
                     <div
                       style={{
-                        color: "#045d93",
+                        color: "var(--text-blue-dark)",
                       }}
                     >
                       <table
@@ -114,7 +114,7 @@ export const AiList = observer(({ candsListData, candsSource }: IProps) => {
                           return (
                             <tr>
                               <td>
-                                <span style={{ color: "#007edb" }}>
+                                <span style={{ color: "var(--text-blue)" }}>
                                   {cand.companiesAI && cand.companiesAI[i]}{" "}
                                 </span>
                               </td>

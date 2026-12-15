@@ -24,7 +24,7 @@ export const CandDupCvsList = observer(({ candPosCvId }: IProps) => {
       dense={true}
       sx={{
         // backgroundColor: "#fffae2",
-        border: "1px solid #ffdcdc",
+        border: "1px solid var(--line-pink)",
         maxHeight: "208px",
         overflowY: "auto",
       }}
@@ -41,7 +41,7 @@ export const CandDupCvsList = observer(({ candPosCvId }: IProps) => {
               })}
               sx={{
                 "&.Mui-selected": {
-                  backgroundColor: "#edf1ff",
+                  backgroundColor: "var(--selected)",
                 },
               }}
               selected={dupCv.cvId === candsStore.candDupSelected?.cvId}

@@ -145,7 +145,7 @@ export const InterviewFullDialog = observer(({ isOpen, onClose }: IProps) => {
                         </div>
                         <div
                           style={{
-                            border: "1px solid #ffdcdc",
+                            border: "1px solid var(--line-pink)",
                             padding: "0.5rem 1rem 1rem 1rem",
                           }}
                         >

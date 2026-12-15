@@ -113,7 +113,11 @@ export const PosStages = observer(() => {
 
       setPosHistory(history);
     }
-  }, [candsStore.candDisplay, positionsStore.candDisplayPosition]);
+  }, [
+    candsStore.candDisplay,
+    positionsStore.candDisplayPosition,
+    candsStore.posStages,
+  ]);
 
   const handlePosStageClick = (stageType: string) => {
     setStageTypeToEdit(stageType);

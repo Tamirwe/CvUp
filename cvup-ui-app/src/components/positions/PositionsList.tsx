@@ -197,7 +197,7 @@ export const PositionsList = observer(() => {
                       sx={{
                         right: 0,
                         marginRight: 1,
-                        color: "#d7d2d2",
+                        color: "var(--icon-faint)",
                         "&:hover ": {
                           color: "#ffab55",
                         },
@@ -232,7 +232,7 @@ export const PositionsList = observer(() => {
                   sx={{
                     right: 0,
                     marginRight: "2px",
-                    color: "#d7d2d2",
+                    color: "var(--icon-faint)",
                     "& svg": { fontSize: 22 },
                     "&.Mui-checked": {
                       color: "#ff8d00",

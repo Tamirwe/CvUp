@@ -36,7 +36,7 @@ export const InterviewersList = observer((props: IProps) => {
               props.onAddEditDeleteclick(item, CrudTypesEnum.Update)
             }
             key={item.id}
-            sx={{ borderBottom: "1px solid #f1f1f1" }}
+            sx={{ borderBottom: "1px solid var(--line)" }}
           >
             <ListItemText>{`${item.firstName} ${item.lastName}`}</ListItemText>
             {parseInt(authStore.claims.UserId || "0") !== item.id && (
@@ -46,7 +46,7 @@ export const InterviewersList = observer((props: IProps) => {
                   e.preventDefault();
                   props.onAddEditDeleteclick(item, CrudTypesEnum.Delete);
                 }}
-                sx={{ color: "#d7d2d2" }}
+                sx={{ color: "var(--icon-faint)" }}
               >
                 <MdOutlineDelete />
               </IconButton>

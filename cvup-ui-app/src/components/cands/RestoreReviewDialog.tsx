@@ -55,7 +55,7 @@ export const RestoreReviewDialog = ({ isOpen, onClose }: IProps) => {
                     <span
                       style={{
                         fontSize: "0.8rem",
-                        color: "gray",
+                        color: "var(--text-muted)",
                         fontWeight: 700,
                       }}
                     >
@@ -83,6 +83,7 @@ export const RestoreReviewDialog = ({ isOpen, onClose }: IProps) => {
                 }}
               >
                 <pre
+                  className="savedReview"
                   style={{
                     whiteSpace: "break-spaces",
                     direction: "rtl",

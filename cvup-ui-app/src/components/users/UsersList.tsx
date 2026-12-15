@@ -40,7 +40,7 @@ export const UsersList = observer(() => {
           <ListItemButton
             onClick={() => handleEditClick(item)}
             key={item.id}
-            sx={{ borderBottom: "1px solid #f1f1f1" }}
+            sx={{ borderBottom: "1px solid var(--line)" }}
           >
             <ListItemText
               primary={`${item.firstName} ${item.lastName}`}

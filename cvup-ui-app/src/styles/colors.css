@@ -1,0 +1,92 @@
+/* Colors used directly in components. The MUI theme colors are in src/themes. */
+:root {
+  --page: #fff;
+  --surface: #fff;
+  --text-strong: #312f2f;
+  --text-soft: #444444;
+  --text-muted: gray;
+  --text-gold: #a38c14;
+  --text-blue-dark: #045d93;
+  --text-blue: #007edb;
+  --text-blue-grey: #2b5a7d;
+  --text-blue-deep: #2a6ab5;
+  --text-review: rgb(0, 63, 183);
+  --text-count: #616161;
+  --text-count-soft: #8f8f8f;
+  --text-selected-hover: rgb(35, 112, 226);
+  --nav-arrow: #b700ff;
+  --icon-faint: #d7d2d2;
+  --icon-search: #0000008a;
+  --line: #f1f1f1;
+  --line-pink: #ffdcdc;
+  --line-blue: #e1eaff;
+  --line-dashed: #bfbfbf;
+  --line-green: #28674b;
+  --selected: #edf1ff;
+  --search: #e7e7e742;
+  --search-hover: #dddddd69;
+  --scroll-track: #ffffff;
+  --scroll-thumb: rgb(196, 196, 196);
+  --scroll-thumb-hover: #555;
+  --pdf-toolbar: transparent;
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --page: #111936;
+  --surface: #1a223f;
+  --text-strong: #d7dcec;
+  --text-soft: #bdc8f0;
+  --text-muted: #9aa5cf;
+  --text-gold: #d9c24a;
+  --text-blue-dark: #7cc0ee;
+  --text-blue: #5cb3ff;
+  --text-blue-grey: #a3cbe8;
+  --text-blue-deep: #8dbcf5;
+  --text-review: #8dbcf5;
+  --text-count: #d7dcec;
+  --text-count-soft: #a9b3d6;
+  --text-selected-hover: #8dbcf5;
+  --nav-arrow: #d77bff;
+  --icon-faint: #5f6b99;
+  --icon-search: #ffffffb3;
+  --line: #37416a;
+  --line-pink: #5a4467;
+  --line-blue: #37416a;
+  --line-dashed: #6b77a8;
+  --line-green: #5fbf93;
+  --selected: #2b3763;
+  --search: #ffffff12;
+  --search-hover: #ffffff1f;
+  --scroll-track: #1a223f;
+  --scroll-thumb: #4a5688;
+  --scroll-thumb-hover: #6b77a8;
+  --pdf-toolbar: #1a223f;
+}
+
+/* Until the MUI theme is loaded */
+:root[data-theme="dark"] body {
+  background-color: var(--page);
+}
+
+/* Around the CV pages, which stay white */
+:root[data-theme="dark"] .rpv-core__viewer--dark {
+  --rpv-core__inner-page-background-color: var(--surface);
+}
+
+/* Saved reviews may hold their own colors, chosen for a white background */
+:root[data-theme="dark"] .savedReview :not(mark) {
+  color: inherit !important;
+  background-color: transparent !important;
+}
+
+/* Email text is shown as the recipient sees it, on white, also in night mode */
+.emailPaper {
+  color-scheme: light;
+  color: #212121;
+  background-color: #fff;
+}
+
+.emailPaper a {
+  color: #06c;
+}

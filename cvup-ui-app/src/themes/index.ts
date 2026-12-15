@@ -9,6 +9,11 @@ import themePalette from "./Palette";
 import themeTypography from "./Typography";
 
 export type themeType = {
+  isNight: boolean;
+  inputBackground?: string;
+  listSelected?: string;
+  listHover?: string;
+  tooltipText?: string;
   colors?: { readonly [key: string]: string };
   heading: any;
   paper?: string;
@@ -23,10 +28,41 @@ export type themeType = {
   customization?: any;
 };
 
-export const theme = () => {
+// The light colors with the ones that do not fit a dark background replaced
+const nightColors = {
+  ...colors,
+  primaryLight: "#34407a",
+  secondaryLight: "#34407a",
+  secondaryMain: colors.darkSecondary200,
+  secondaryDark: colors.darkSecondaryLight,
+  grey50: colors.darkPaper,
+  grey100: colors.darkLevel1,
+};
+
+const nightThemeOption: themeType = {
+  isNight: true,
+  colors: nightColors,
+  heading: colors.darkTextTitle,
+  paper: colors.darkBackground,
+  backgroundDefault: colors.darkPaper,
+  background: colors.darkPaper,
+  darkTextPrimary: colors.darkTextPrimary,
+  darkTextSecondary: colors.darkTextSecondary,
+  textDark: colors.darkTextTitle,
+  menuSelected: nightColors.secondaryDark,
+  menuSelectedBack: nightColors.secondaryLight,
+  divider: "#37416a",
+  inputBackground: colors.darkLevel2,
+  listSelected: "#2b3763",
+  listHover: colors.darkLevel1,
+  tooltipText: "#ffffff",
+};
+
+export const theme = (isNight: boolean = false) => {
   const color = colors;
 
-  const themeOption: themeType = {
+  const lightThemeOption: themeType = {
+    isNight: false,
     colors: color,
     heading: color.grey900,
     paper: color.paper,
@@ -38,7 +74,13 @@ export const theme = () => {
     menuSelected: color.secondaryDark,
     menuSelectedBack: color.secondaryLight,
     divider: color.grey200,
+    inputBackground: color.grey50,
+    listSelected: "#ecf1fb",
+    listHover: "#efefef",
+    tooltipText: color.paper,
   };
+
+  const themeOption = isNight ? nightThemeOption : lightThemeOption;
 
   const themeOptions = {
     // direction: "ltr",

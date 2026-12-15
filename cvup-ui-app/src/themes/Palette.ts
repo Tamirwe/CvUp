@@ -2,7 +2,7 @@ import { themeType } from ".";
 
 export default function themePalette(theme: themeType) {
   return {
-    mode: theme.customization?.navType,
+    mode: theme.isNight ? ("dark" as const) : ("light" as const),
     common: {
       black: theme.colors?.darkPaper,
     },

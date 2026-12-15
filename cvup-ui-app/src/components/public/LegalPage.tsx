@@ -1,7 +1,7 @@
 import { Box, Container, Typography } from "@mui/material";
 import { ReactNode, useEffect } from "react";
 import { Link } from "react-router-dom";
-import logo from "../../assets/images/CvUpLogo2.png";
+import { Logo } from "../Logo";
 import { LEGAL_LAST_UPDATED } from "../../constants/LegalConsts";
 import { PublicFooter } from "./PublicFooter";
 
@@ -30,7 +30,7 @@ export const LegalPage = ({ title, children }: IProps) => {
       >
         <Container maxWidth="md" sx={{ py: 1.5 }}>
           <Link to="/" aria-label="CvUp home">
-            <img src={logo} alt="CvUp" style={{ height: 40, display: "block" }} />
+            <Logo style={{ height: 40 }} />
           </Link>
         </Container>
       </Box>

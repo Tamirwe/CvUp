@@ -41,7 +41,7 @@ export class CandsStore {
   candDisplay?: ICand;
   candDisplaySource: CandsSourceEnum = 0;
   private tabDisplayCandsLists: TabsCandsEnum = TabsCandsEnum.AllCands;
-  posStages?: IPosStagesType[];
+  private posStagesList?: IPosStagesType[];
   emailTemplates?: IEmailTemplate[];
   candsReportData?: ICandsReport[];
   lastSearchVals: string[] = [];
@@ -58,6 +58,14 @@ searchTermsIsIndexSearch = true;
   constructor(private rootStore: RootStore) {
     makeAutoObservable(this);
     this.cvsApi = new CandsApi();
+  }
+
+  // With the colors as displayed in the current light / night mode
+  get posStages() {
+    return this.posStagesList?.map((x) => ({
+      ...x,
+      color: this.rootStore.generalStore.readableColor(x.color),
+    }));
   }
 
   get duplicateCvsCandId() {
@@ -736,7 +744,7 @@ searchTermsIsIndexSearch = true;
   async getCandPosStages() {
     const res = await this.cvsApi.getCandPosStages();
     runInAction(() => {
-      this.posStages = res.data;
+      this.posStagesList = res.data;
     });
   }
 
@@ -751,7 +759,8 @@ searchTermsIsIndexSearch = true;
   findStageColor(stageType: string) {
     if (this.posStages) {
       return (
-        this.posStages.find((x) => x.stageType === stageType)?.color || "black"
+        this.posStages.find((x) => x.stageType === stageType)?.color ||
+        this.rootStore.generalStore.readableColor("black")
       );
     }
 

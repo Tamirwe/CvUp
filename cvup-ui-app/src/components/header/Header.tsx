@@ -58,7 +58,7 @@ export const Header = observer(() => {
         height: "2.8rem",
         width: "100%",
         zIndex: 1290,
-        backgroundColor: "#fff",
+        backgroundColor: "var(--page)",
         top: 0,
         left: 0,
       }}

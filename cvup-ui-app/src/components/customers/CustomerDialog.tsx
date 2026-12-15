@@ -262,7 +262,7 @@ export const CustomerDialog = observer(({ isOpen, onClose }: IProps) => {
                   key={item.id}
                   selected={item.id === formModel.id}
                   onClick={() => onCustomerClick(item)}
-                  sx={{ borderBottom: "1px solid #f1f1f1" }}
+                  sx={{ borderBottom: "1px solid var(--line)" }}
                 >
                   <ListItemText>{item.name}</ListItemText>
                 </ListItemButton>

@@ -136,6 +136,7 @@ export const ContractSendsDialog = observer(({ isOpen, onClose }: IProps) => {
                               {item.emailSubject}
                             </Typography>
                             <div
+                              className="emailPaper"
                               dangerouslySetInnerHTML={{
                                 __html: item.emailBody || "",
                               }}

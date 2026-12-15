@@ -173,7 +173,7 @@ export const CvView = observer(() => {
                         {candsStore.candDisplay?.city && (
                           <span
                             style={{
-                              color: "gray",
+                              color: "var(--text-muted)",
                               fontSize: "1rem",
                               fontWeight: 400,
                             }}
@@ -367,6 +367,7 @@ export const CvView = observer(() => {
                   </Grid>
                 ) : (
                   <pre
+                    className="savedReview"
                     onClick={() => {
                       generalStore.showReviewCandDialog =
                         !generalStore.showReviewCandDialog;
@@ -405,7 +406,7 @@ export const CvView = observer(() => {
                     </div>
                     <div
                       style={{
-                        border: "1px solid #ffdcdc",
+                        border: "1px solid var(--line-pink)",
                         padding: "0.5rem 1rem 1rem 1rem",
                       }}
                     >
@@ -446,7 +447,7 @@ export const CvView = observer(() => {
         <div style={{ position: "fixed", bottom: "1rem", right: "0.1rem" }}>
           <IconButton
             title="Next"
-            sx={{ display: "block", fontSize: "3rem", color: "#b700ff" }}
+            sx={{ display: "block", fontSize: "3rem", color: "var(--nav-arrow)" }}
             size="medium"
             onClick={async (event) => {
               event.stopPropagation();
@@ -463,7 +464,7 @@ export const CvView = observer(() => {
           </IconButton>
           <IconButton
             title="Previous"
-            sx={{ display: "block", fontSize: "3rem", color: "#b700ff" }}
+            sx={{ display: "block", fontSize: "3rem", color: "var(--nav-arrow)" }}
             size="medium"
             onClick={async (event) => {
               event.stopPropagation();

@@ -105,7 +105,7 @@ export const PersonalDetails = observer(({ isCanNavigate = true }: IProps) => {
                   >
                     {candidateName}{" "}
                     {candsStore.candDisplay?.city && (
-                      <span style={{ color: "gray" }}>
+                      <span style={{ color: "var(--text-muted)" }}>
                         {" - "} {candsStore.candDisplay?.city}
                       </span>
                     )}

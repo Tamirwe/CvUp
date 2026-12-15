@@ -2,7 +2,7 @@ import { isMobile } from "react-device-detect";
 import { themeType } from ".";
 
 export default function ComponentStyleOverrides(theme: themeType) {
-  const bgColor = theme.colors?.grey50;
+  const bgColor = theme.inputBackground;
   return {
     MuiDialog: {
       styleOverrides: {
@@ -83,7 +83,7 @@ export default function ComponentStyleOverrides(theme: themeType) {
           paddingBottom: "10px",
           "&.Mui-selected": {
             // color: theme.menuSelected,
-            backgroundColor: "#ecf1fb",
+            backgroundColor: theme.listSelected,
             // backgroundColor: "theme.menuSelectedBack",
             "&:hover": {
               backgroundColor: theme.menuSelectedBack,
@@ -94,7 +94,7 @@ export default function ComponentStyleOverrides(theme: themeType) {
           },
           "&:hover": {
             // backgroundColor: theme.menuSelectedBack,
-            backgroundColor: "#efefef",
+            backgroundColor: theme.listHover,
 
             // color: theme.menuSelected,
             "& .MuiListItemIcon-root": {
@@ -209,7 +209,7 @@ export default function ComponentStyleOverrides(theme: themeType) {
     MuiTooltip: {
       styleOverrides: {
         tooltip: {
-          color: theme.paper,
+          color: theme.tooltipText,
           background: theme.colors?.grey700,
         },
       },

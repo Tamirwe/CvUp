@@ -1,4 +1,5 @@
 import { observer } from "mobx-react";
+import { useEffect, useState } from "react";
 import {
   Box,
   ButtonBase,
@@ -20,9 +21,23 @@ import {
 import { useNavigate } from "react-router-dom";
 import { useStore } from "../Hooks/useStore";
 
+const DATE_REFRESH_INTERVAL_MS = 60 * 1000;
+
 export const Home = observer(() => {
   const navigate = useNavigate();
   const { authStore, generalStore, positionsStore } = useStore();
+
+  const [now, setNow] = useState(() => new Date());
+
+  // Keeps the date right when the page stays open past midnight
+  useEffect(() => {
+    const interval = setInterval(
+      () => setNow(new Date()),
+      DATE_REFRESH_INTERVAL_MS
+    );
+
+    return () => clearInterval(interval);
+  }, []);
 
   const firstName = authStore.currentUser?.firstName;
 
@@ -58,6 +73,9 @@ export const Home = observer(() => {
     <Box sx={{ p: 2, pt: 4 }}>
       <Typography variant="h2" component="h1">
         {firstName ? `Hello, ${firstName}` : "Hello"}
+      </Typography>
+      <Typography variant="h4" component="p" color="text.secondary" mt={1}>
+        {format(now, "EEEE, MMMM d, yyyy")}
       </Typography>
 
       <Grid container spacing={2} sx={{ mt: 1 }}>

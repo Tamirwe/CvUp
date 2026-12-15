@@ -19,6 +19,7 @@ import {
   MdOutlineTextSnippet,
 } from "react-icons/md";
 import { useNavigate } from "react-router-dom";
+import { WhatsNew } from "../components/home/WhatsNew";
 import { useStore } from "../Hooks/useStore";
 
 const DATE_REFRESH_INTERVAL_MS = 60 * 1000;
@@ -77,6 +78,8 @@ export const Home = observer(() => {
       <Typography variant="h4" component="p" color="text.secondary" mt={1}>
         {format(now, "EEEE, MMMM d, yyyy")}
       </Typography>
+
+      <WhatsNew now={now} />
 
       <Grid container spacing={2} sx={{ mt: 1 }}>
         {shortcuts.map((item) => (

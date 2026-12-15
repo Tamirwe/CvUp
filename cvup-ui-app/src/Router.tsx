@@ -45,17 +45,28 @@ const AuthRoutes = () => {
   return authStore.isLoggedIn ? <Outlet /> : <Navigate to="/login" />;
 };
 
+// The layout must stay visible while a page chunk loads. If the root Suspense
+// handles it, the whole layout is hidden, which cancels the closing transition of
+// an open menu and leaves its invisible backdrop blocking the page.
+const PageSuspense = () => (
+  <Suspense fallback={<div></div>}>
+    <Outlet />
+  </Suspense>
+);
+
 const Router = () => {
   return (
     <Suspense fallback={<div></div>}>
       <Routes>
         <Route element={<AuthRoutes />}>
           <Route element={<CvsDashboardLayout />}>
-            <Route path="/" element={<Dashboard />} />
-            <Route path="/cv" element={<CvPage />} />
-            <Route path="/position/:pid" element={<Position />} />
-            <Route path="/dashboard" element={<Dashboard />} />
-            <Route path="/candidatesreport" element={<CandidatesReport />} />
+            <Route element={<PageSuspense />}>
+              <Route path="/" element={<Dashboard />} />
+              <Route path="/cv" element={<CvPage />} />
+              <Route path="/position/:pid" element={<Position />} />
+              <Route path="/dashboard" element={<Dashboard />} />
+              <Route path="/candidatesreport" element={<CandidatesReport />} />
+            </Route>
           </Route>
         </Route>
         <Route element={<LayoutNotAuth />}>

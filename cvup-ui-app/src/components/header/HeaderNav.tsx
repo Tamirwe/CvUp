@@ -1,4 +1,10 @@
-import { Button, Divider, Stack } from "@mui/material";
+import {
+  Button,
+  Divider,
+  Stack,
+  useMediaQuery,
+  useTheme,
+} from "@mui/material";
 import { CiLogout } from "react-icons/ci";
 import { MdGroup } from "react-icons/md";
 import { useNavigate } from "react-router-dom";
@@ -10,6 +16,12 @@ const navButtonSx = { textTransform: "none", whiteSpace: "nowrap" };
 export const HeaderNav = () => {
   const { generalStore, authStore } = useStore();
   const navigate = useNavigate();
+  const theme = useTheme();
+  const isLargeScreen = useMediaQuery(theme.breakpoints.up("md"));
+
+  if (!isLargeScreen) {
+    return <SettingsMenu />;
+  }
 
   return (
     <Stack

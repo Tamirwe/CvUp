@@ -1,6 +1,7 @@
 import { Box, Drawer, Grid } from "@mui/material";
 import { Outlet } from "react-router-dom";
 import { Header } from "../components/header/Header";
+import { HeaderNav } from "../components/header/HeaderNav";
 import { observer } from "mobx-react";
 import { CandsListsTabs } from "../candsLists/tabs/CandsListsTabs";
 import { LeftListsContainer } from "../components/containers/LeftListsContainer";
@@ -18,10 +19,13 @@ export const CvsDashboardBrowserLayout = observer(() => {
                   <div
                     style={{
                       height: "2.78rem",
-                      padding: "1.0rem 0rem 0rem 1rem",
-                      fontSize: "1.8rem",
-                      color: "#087d56",
+                      paddingLeft: "1rem",
+                      display: "flex",
+                      alignItems: "center",
+                      gap: "2.5rem",
+                      // on narrow screens the menu extends over the Header (zIndex 1290)
                       position: "relative",
+                      zIndex: 1291,
                     }}
                   >
                     <img
@@ -29,10 +33,12 @@ export const CvsDashboardBrowserLayout = observer(() => {
                       alt="CvUp"
                       style={{
                         width: "5rem",
-                        position: "absolute",
-                        top: "5px",
+                        flexShrink: 0,
                       }}
                     />
+                    <div style={{ position: "relative", top: "4px" }}>
+                      <HeaderNav />
+                    </div>
                   </div>
                 </Grid>
               </Grid>

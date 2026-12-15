@@ -4,10 +4,7 @@ import {
   IconButton,
   Link,
   Stack,
-  useMediaQuery,
-  useTheme,
 } from "@mui/material";
-import { SettingsMenu } from "./SettingsMenu";
 import { HeaderNav } from "./HeaderNav";
 import { useCallback, useEffect } from "react";
 import { BsList } from "react-icons/bs";
@@ -17,8 +14,6 @@ import { useLocation } from "react-router-dom";
 
 export const Header = observer(() => {
   const location = useLocation();
-  const theme = useTheme();
-  const isLargeScreen = useMediaQuery(theme.breakpoints.up("md"));
 
   const {
     candsStore,
@@ -92,7 +87,8 @@ export const Header = observer(() => {
                 </IconButton>
               )}
 
-              {isLargeScreen ? <HeaderNav /> : <SettingsMenu />}
+              {/* in the browser layout the menu is next to the logo */}
+              {isMobile && <HeaderNav />}
             </Stack>
           </Grid>
           <Grid

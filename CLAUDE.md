@@ -36,7 +36,7 @@ The request path is **Controller → `*Service` (domain library) → `*Queries` 
   - `DBModels/` is **scaffolded from the database** with `Scaffold-DbContext ... -UseDatabaseNames -Force`, which is why the entity and column names are snake_case. Do not hand-edit these files: they are regenerated (see `DataModelsLibrary/ReadMe.txt`). Put customizations (keyless result sets, the connection string) in the partial class `Models/Context.cs`.
   - DTOs live in `Models/` (camelCase).
   - Each `Queries/*Queries.cs` method opens its own `new cvupdbContext()` instead of taking one from DI.
-  - There are no EF migrations. Schema changes are hand-written SQL scripts in `DataModelsLibrary/Sql/`, followed by a re-scaffold.
+  - There are no EF migrations. Schema changes are numbered SQL files in `DataModelsLibrary/Sql/migrations/`, run with `Sql/tools/migrate.ps1` (dev and prod) and followed by a re-scaffold. See the `db` skill in `.claude/skills/db`.
 - **Search:** `LuceneLibrary` maintains a local Lucene.Net full-text index of CV text. `AiLibrary` and `OpenAiLibrary` provide AI CV analysis, semantic CV search (embeddings / pgvector), and position ad and requirement writers.
 - **Background work:**
   - `QueueLibrary` is a database-backed job queue (`job_queue` table: enqueue, dequeue, complete, fail with retry).

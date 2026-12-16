@@ -19,7 +19,7 @@ Run these from `CvUpSolution/`:
 - `dotnet build CvUpSolution.sln`
 - `dotnet run --project CvUpAPI`: serves the API on `http://localhost:7218`, the default target of the UI dev proxy. Swagger is at `/swagger`.
 - `dotnet test CvUp.Tests`: xUnit + Moq. For a single test: `dotnet test CvUp.Tests --filter "FullyQualifiedName~LuceneSearchServiceTests"`.
-- Production deploys use Visual Studio publish profiles (`Properties/PublishProfiles`) to IIS (`C:\inetpub\wwwroot\CvUpAPI`). `SchedulerWorkerService` is installed as a Windows service.
+- Production deploys use Visual Studio publish profiles (`Properties/PublishProfiles`) to IIS: the API is the `CvUpUI/api` application, whose folder is `C:\CvUpAPI` (not `C:\inetpub\wwwroot\CvUpAPI`, an old copy that is not served). `SchedulerWorkerService` is installed as a Windows service.
 
 ### Configuration
 

@@ -2,13 +2,17 @@
 #   .\import-backup.ps1 -File C:\...\cvupdb_2026-12-16-01-00.sql.gz
 #   .\import-backup.ps1 -File <same file> -Continue    finish an import that stopped after the data was
 #                                                      loaded. The row counts are checked again.
+#   -LoadOnly stops before the swap, and -SwapOnly does only the swap. The database page uses them,
+#   so that the API can keep working while the data loads.
 #
 # The backup is loaded into a separate database (cvupdb_import), checked, and brought up to
 # date with the migrations. Only then the names are swapped. The previous dev database is kept
 # as cvupdb_before_<time> and is never deleted here. If any step fails, cvupdb is untouched.
-param([Parameter(Mandatory)][string]$File, [switch]$Continue)
+param([string]$File, [switch]$Continue, [switch]$LoadOnly, [switch]$SwapOnly)
 . "$PSScriptRoot\db-common.ps1"
 
+if ([bool]$File -eq [bool]$SwapOnly) { throw 'Give either -File or -SwapOnly.' }
+if ($SwapOnly -and ($Continue -or $LoadOnly)) { throw '-SwapOnly goes alone.' }
 $settings = Read-Settings 'dev'
 $live = $settings.DATABASE
 $import = "${live}_import"
@@ -20,20 +24,43 @@ function Use-Database([string]$Name) { $copy = $settings.Clone(); $copy.DATABASE
 function Get-Rows([string]$Name, [string]$Sql) {
     @(Invoke-SqlText (Use-Database $Name) $user $password $Sql -TuplesOnly | Where-Object { $_ })
 }
-function Assert-NoConnections {
-    $open = Get-Rows 'postgres' "SELECT format('%s (pid %s)', coalesce(nullif(application_name, ''), 'unknown program'), pid) FROM pg_stat_activity WHERE datname IN ('$live', '$import');"
-    if ($open) { throw "Close these connections first: $($open -join ', ')" }
+function Assert-NoConnections([string[]]$Names, [int]$WaitSeconds = 0) {
+    $list = ($Names | ForEach-Object { "'$_'" }) -join ', '
+    $until = (Get-Date).AddSeconds($WaitSeconds)
+    while ($true) {
+        $open = Get-Rows 'postgres' "SELECT format('%s (pid %s)', coalesce(nullif(application_name, ''), 'unknown program'), pid) FROM pg_stat_activity WHERE datname IN ($list);"
+        if (-not $open) { return }
+        if ((Get-Date) -ge $until) { throw "Close these connections first: $($open -join ', ')" }
+        Start-Sleep -Milliseconds 500
+    }
+}
+# The state of the import is kept as a comment on cvupdb_import:
+#   loading         the load did not finish, so there is nothing in it to keep
+#   loaded:<file>   the data is in, the checks are not finished
+#   checked:<file>  ready for the swap
+function Set-ImportState([string]$State) {
+    Invoke-SqlText (Use-Database 'postgres') $user $password "COMMENT ON DATABASE $import IS '$($State.Replace("'", "''"))';" | Out-Null
 }
 
 $marker = Get-Rows $live "SELECT coalesce(obj_description(to_regclass('public.schema_migrations'), 'pg_class'), 'none');"
 if ($marker -ne 'environment=dev') { throw "$live is not marked as dev ('$marker')." }
 $importExists = [bool](Get-Rows 'postgres' "SELECT 1 FROM pg_database WHERE datname = '$import';")
-Assert-NoConnections
+$state = ''
+if ($importExists) { $state = [string](Get-Rows 'postgres' "SELECT shobj_description(oid, 'pg_database') FROM pg_database WHERE datname = '$import';") }
+
+if (-not $SwapOnly) {
+Assert-NoConnections @($import)
+if (-not $LoadOnly) { Assert-NoConnections @($live) }
 
 $path = (Resolve-Path $File).ProviderPath
 if ($path -notmatch '\.sql\.gz$') { throw 'Expected a .sql.gz file made by pg_dump.' }
-if ($importExists -and -not $Continue) { throw "$import is left from an earlier import. Use -Continue, or drop it first." }
-if ($Continue -and -not $importExists) { throw "There is no $import to continue with." }
+$name = Split-Path $path -Leaf
+if ($importExists -and -not $Continue) {
+    if ($state -ne 'loading') { throw "$import is left from an earlier import ($state). Use -Continue, or drop it first." }
+    Write-Host 'Removing an earlier import that did not finish loading'
+    Invoke-SqlText (Use-Database 'postgres') $user $password "DROP DATABASE $import;" | Out-Null
+}
+if ($Continue -and $state -notin "loaded:$name", "checked:$name") { throw "There is no loaded import of $name to continue with." }
 
 # PowerShell is too slow for files of this size, so the copy is done in C#.
 Add-Type -TypeDefinition @"
@@ -72,13 +99,15 @@ public static class DumpFilter {
 # The unpacked file holds personal data, so it is removed whatever happens.
 $plain = [IO.Path]::GetTempFileName()
 try {
-    Write-Host "Unpacking $path"
+    Write-Host "Unpacking $name"
     $expected = [DumpFilter]::Run($path, $plain)
     if (-not $Continue) {
         Write-Host "Loading $($expected.Count) tables into $import (takes a few minutes)"
         Invoke-SqlText (Use-Database 'postgres') $user $password "CREATE DATABASE $import TEMPLATE template0 ENCODING 'UTF8';" | Out-Null
+        Set-ImportState 'loading'
         Invoke-Psql (Use-Database $import) $user $password @($plain) -SingleTransaction -TuplesOnly | Out-Null
     }
+    Set-ImportState "loaded:$name"
 }
 finally { Remove-Item $plain -ErrorAction SilentlyContinue }
 
@@ -112,7 +141,12 @@ if ($diff | Where-Object { $_.SideIndicator -eq '<=' }) {
     throw "The current dev has schema changes that the backup and the migrations do not. Add the missing migrations and run -Continue. $live was not changed."
 }
 
-Assert-NoConnections
+Set-ImportState "checked:$name"
+if ($LoadOnly) { Write-Host "$import is loaded and checked."; return }
+} # -not $SwapOnly
+elseif ($state -notlike 'checked:*') { throw "There is no checked $import to swap in." }
+
+Assert-NoConnections @($live, $import) -WaitSeconds 10
 $keep = "${live}_before_$(Get-Date -Format 'yyyyMMdd_HHmm')"
-Invoke-SqlText (Use-Database 'postgres') $user $password "BEGIN; ALTER DATABASE $live RENAME TO $keep; ALTER DATABASE $import RENAME TO $live; COMMIT;" | Out-Null
+Invoke-SqlText (Use-Database 'postgres') $user $password "BEGIN; ALTER DATABASE $live RENAME TO $keep; ALTER DATABASE $import RENAME TO $live; COMMENT ON DATABASE $live IS NULL; COMMIT;" | Out-Null
 Write-Host "Done. $live now holds the backup. The previous dev database is kept as $keep." -ForegroundColor Green

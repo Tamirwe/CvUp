@@ -1,6 +1,11 @@
 -- One line per schema object, so that two databases can be compared as text.
 -- Reads only the catalog, so the read-only agent login is enough.
-SELECT line FROM (
+-- "x IN ('a', 'b')" comes back from a dump and restore with its casts and parentheses in
+-- other places, so they are removed from the lines that have such a list.
+SELECT CASE WHEN line LIKE '%ARRAY[%'
+            THEN regexp_replace(line, '::(text|character varying)(\[\])?|[()]', '', 'g')
+            ELSE line END AS line
+FROM (
     SELECT format('column     %s.%s %s%s%s%s', c.relname, a.attname, format_type(a.atttypid, a.atttypmod),
                   CASE WHEN a.attnotnull THEN ' NOT NULL' ELSE '' END,
                   CASE WHEN a.attidentity <> '' THEN ' IDENTITY ' || a.attidentity::text ELSE '' END,
@@ -34,4 +39,4 @@ SELECT line FROM (
     FROM pg_enum e JOIN pg_type t ON t.oid = e.enumtypid WHERE t.typnamespace = 'public'::regnamespace
     UNION ALL
     SELECT format('extension  %s %s', extname, extversion) FROM pg_extension
-) s ORDER BY line COLLATE "C";
+) s ORDER BY s.line COLLATE "C";

@@ -28,7 +28,9 @@
 
  3) *** DB backup report ***
  ---------------------------
-	 1. In the .env of this service set BACKUP_REPORT_EMAIL to the address that gets the report.
+	 1. In the .env of this service set BACKUP_REPORT_EMAIL to the address that gets the report. Without it the report
+		goes to the first active Admin in the users table. It is always sent from the mail account of that Admin
+		(users.mail_username and mail_password), so no password is needed in the .env.
 	 2. An email is sent after every backup (1:00 AM): OK, CHECK (much smaller than the previous one) or FAILED.
 	 3. No email in the morning means that the service or the computer is down, or that the email could not be sent:
 		look in the Event Viewer, source "CvUp".

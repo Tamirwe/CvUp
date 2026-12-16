@@ -14,6 +14,8 @@ namespace DataModelsLibrary.Queries
         Task<List<user>> GetUsers(string email, int? companyId);
         Task<UserModel?> GetUser(int companyId, int userId);
         Task<List<UserModel>> GetUsers(int companyId);
+        // The active admins, of all companies, who can send email from their own account
+        Task<List<UserModel>> GetAdminsWithMailAccount();
         Task<company?> GetCompany(int companyId);
         Task<company> AddCompany(string companyName, string? companyDescr, CompanyActiveStatus status);
         Task<user> AddUser(int companyId, string email, string? password, string firstName, string lastName, string? firstNameEn, string? lastNameEn, UserActiveStatus status, UserPermission permission, string log);

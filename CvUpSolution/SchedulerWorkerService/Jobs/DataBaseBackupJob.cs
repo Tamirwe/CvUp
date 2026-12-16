@@ -27,7 +27,7 @@ namespace SchedulerWorkerService.Jobs
             {
                 if (!await backupReport.Send(result))
                 {
-                    logger.LogWarning("BACKUP_REPORT_EMAIL is not set, the backup report was not sent.");
+                    logger.LogWarning("No active admin has a mail account in the users table, the backup report was not sent.");
                 }
             }
             catch (Exception ex)

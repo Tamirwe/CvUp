@@ -1,4 +1,5 @@
 using DataModelsLibrary.Models;
+using DataModelsLibrary.Queries;
 using EmailsLibrary;
 using ImportCvsLibrary;
 using Microsoft.Extensions.Configuration;
@@ -45,14 +46,17 @@ namespace CvUp.Tests
             Assert.ThrowsAny<Exception>(() => DataBaseBackup.CheckCompressedDump(_file, GoodDump.Length));
         }
 
-        private static (Mock<IEmailService> email, DataBaseBackupReport report, List<EmailModel> sent) CreateReport(string? to)
+        private static (Mock<IEmailService> email, DataBaseBackupReport report, List<EmailModel> sent) CreateReport(string? reportTo, params string[] admins)
         {
             var sent = new List<EmailModel>();
             var email = new Mock<IEmailService>();
             email.Setup(x => x.Send(It.IsAny<EmailModel>())).Callback<EmailModel>(sent.Add).Returns(Task.CompletedTask);
             var configuration = new Mock<IConfiguration>();
-            configuration.Setup(x => x["BACKUP_REPORT_EMAIL"]).Returns(to);
-            return (email, new DataBaseBackupReport(configuration.Object, email.Object), sent);
+            configuration.Setup(x => x["BACKUP_REPORT_EMAIL"]).Returns(reportTo);
+            var queries = new Mock<IAuthQueries>();
+            queries.Setup(x => x.GetAdminsWithMailAccount()).ReturnsAsync(admins.Select(x =>
+                new UserModel { email = x, mailUsername = $"user-{x}", mailPassword = $"password-{x}" }).ToList());
+            return (email, new DataBaseBackupReport(configuration.Object, queries.Object, email.Object), sent);
         }
 
         [Theory]
@@ -61,20 +65,31 @@ namespace CvUp.Tests
         [InlineData(DataBaseBackupStatus.Failed, "CvUp backup FAILED")]
         public async Task Report_SaysTheResultInTheSubject(DataBaseBackupStatus status, string subject)
         {
-            var (_, report, sent) = CreateReport("me@example.com");
+            var (_, report, sent) = CreateReport("me@example.com", "admin@example.com", "other@example.com");
 
             Assert.True(await report.Send(new DataBaseBackupResult { Status = status, Error = "disk <full>" }));
 
             var email = Assert.Single(sent);
             Assert.StartsWith(subject, email.Subject);
             Assert.Equal("me@example.com", Assert.Single(email.To!).Address);
+            Assert.Equal("user-admin@example.com", email.MailSenderUserName);
+            Assert.Equal("password-admin@example.com", email.MailSenderPassword);
             Assert.Equal(status == DataBaseBackupStatus.Failed, email.Body!.Contains("disk &lt;full&gt;"));
         }
 
         [Fact]
-        public async Task Report_IsNotSentWithoutAnAddress()
+        public async Task Report_GoesToTheAdminWhenNoAddressIsSet()
         {
-            var (email, report, _) = CreateReport(null);
+            var (_, report, sent) = CreateReport(null, "admin@example.com");
+
+            Assert.True(await report.Send(new DataBaseBackupResult { Status = DataBaseBackupStatus.Ok }));
+            Assert.Equal("admin@example.com", Assert.Single(Assert.Single(sent).To!).Address);
+        }
+
+        [Fact]
+        public async Task Report_IsNotSentWithoutAnAdmin()
+        {
+            var (email, report, _) = CreateReport("me@example.com");
 
             Assert.False(await report.Send(new DataBaseBackupResult { Status = DataBaseBackupStatus.Ok }));
             email.Verify(x => x.Send(It.IsAny<EmailModel>()), Times.Never);

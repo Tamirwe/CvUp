@@ -338,6 +338,27 @@ namespace DataModelsLibrary.Queries
             }
         }
 
+        public async Task<List<UserModel>> GetAdminsWithMailAccount()
+        {
+            using (var dbContext = new cvupdbContext())
+            {
+                return await dbContext.users
+                    .Where(u => u.permission_type == UserPermission.Admin.ToString()
+                        && u.active_status == UserActiveStatus.Active.ToString()
+                        && !string.IsNullOrEmpty(u.mail_username) && !string.IsNullOrEmpty(u.mail_password))
+                    .OrderBy(u => u.id)
+                    .Select(u => new UserModel
+                    {
+                        id = u.id,
+                        firstName = u.first_name,
+                        lastName = u.last_name,
+                        email = u.email,
+                        mailUsername = u.mail_username,
+                        mailPassword = u.mail_password,
+                    }).ToListAsync();
+            }
+        }
+
         public async Task<UserModel?> GetUser(int companyId, int userId)
         {
             using (var dbContext = new cvupdbContext())

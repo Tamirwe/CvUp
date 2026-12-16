@@ -71,6 +71,7 @@ builder.Services.AddTransient<IDbQueueService, DbQueueService>();
 builder.Services.AddTransient<IImportCvs, ImportCvs>();
 builder.Services.AddTransient<IDataBaseBackup, DataBaseBackup>();
 builder.Services.AddTransient<IDataBaseBackupReport, DataBaseBackupReport>();
+builder.Services.AddTransient<IAuthQueries, AuthQueries>();
 builder.Services.AddTransient<IAnalyzeCvsService, AnalyzeCvsService>();
 builder.Services.AddTransient<IOpenAiEmbeddingService, OpenAiEmbeddingService>();
 builder.Services.AddTransient<IOpenAiSearchCvsService, OpenAiSearchCvsService>();

@@ -8,7 +8,7 @@ import {
   Menu,
   MenuItem,
 } from "@mui/material";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { observer } from "mobx-react";
 
 import { CiLogout, CiSettings } from "react-icons/ci";
@@ -22,6 +22,7 @@ import {
   MdOutlineDescription,
   MdOutlineTextSnippet,
   MdRule,
+  MdStorage,
 } from "react-icons/md";
 import { useNavigate } from "react-router-dom";
 import { isMobile } from "react-device-detect";
@@ -38,11 +39,17 @@ interface IProps {
 }
 
 export const SettingsMenu = observer(({ withLabel = false }: IProps) => {
-  const { generalStore, authStore, candsStore } = useStore();
+  const { generalStore, authStore, candsStore, dbAdminStore } = useStore();
   const navigate = useNavigate();
 
   const [anchorEl, setAnchorEl] = useState<null | HTMLElement>(null);
   const open = Boolean(anchorEl);
+
+  useEffect(() => {
+    if (import.meta.env.DEV) {
+      dbAdminStore.checkAccess();
+    }
+  }, []);
 
   const handleClick = (event: React.MouseEvent<HTMLElement>) => {
     setAnchorEl(event.currentTarget);
@@ -233,6 +240,14 @@ export const SettingsMenu = observer(({ withLabel = false }: IProps) => {
           </Avatar>
           Send Contract to Customer
         </MenuItem>
+        {import.meta.env.DEV && dbAdminStore.hasAccess && (
+          <MenuItem onClick={() => navigate("/dbadmin")}>
+            <Avatar>
+              <MdStorage />
+            </Avatar>
+            Database (dev)
+          </MenuItem>
+        )}
         {!withLabel && (
           <MenuItem onClick={() => generalStore.toggleNightMode()}>
             <Avatar>

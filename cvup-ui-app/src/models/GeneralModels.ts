@@ -380,7 +380,8 @@ export interface IDbStatus {
   backups: IDbBackupFile[];
 }
 
-export interface IDbImportStatus {
+export interface IDbJob {
+  kind: "" | "import" | "migrations";
   state: "idle" | "running" | "done" | "failed";
   fileName: string;
   startedAt?: string;

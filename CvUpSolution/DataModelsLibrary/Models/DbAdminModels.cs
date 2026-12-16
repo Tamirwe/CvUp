@@ -54,8 +54,10 @@ namespace DataModelsLibrary.Models
         public string folder { get; set; } = "";
     }
 
-    public class DbImportStatusModel
+    public class DbJobStatusModel
     {
+        // import | migrations
+        public string kind { get; set; } = "";
         // idle | running | done | failed
         public string state { get; set; } = "idle";
         public string fileName { get; set; } = "";

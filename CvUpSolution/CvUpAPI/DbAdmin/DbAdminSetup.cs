@@ -21,7 +21,7 @@ namespace CvUpAPI.DbAdmin
             builder.Services.AddTransient<IDbAdminQueries, DbAdminQueries>();
             builder.Services.AddSingleton<DbSwapGate>();
             // One for the whole process: it holds the state of the running import
-            builder.Services.AddSingleton<IDbImportService, DbImportService>();
+            builder.Services.AddSingleton<IDbJobService, DbJobService>();
         }
 
         public static void UseDbAdmin(this WebApplication app)

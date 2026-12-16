@@ -33,7 +33,7 @@ namespace CvUpAPI.DbAdmin
         public async Task InvokeAsync(HttpContext context)
         {
             // The page follows the import through this one, and it does not use the database
-            if (!context.Request.Path.StartsWithSegments("/DbAdmin/GetImportStatus"))
+            if (!context.Request.Path.StartsWithSegments("/DbAdmin/GetJobStatus"))
             {
                 await _gate.WaitAsync(context.RequestAborted);
             }

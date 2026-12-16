@@ -1,6 +1,6 @@
 import {
   IDbBackupFile,
-  IDbImportStatus,
+  IDbJob,
   IDbStatus,
 } from "../../models/GeneralModels";
 import BaseApi from "./BaseApi";
@@ -18,9 +18,9 @@ export default class DbAdminApi extends BaseApi {
     });
   }
 
-  async getImportStatus() {
-    return await this.apiWrapper2<IDbImportStatus>(async () => {
-      return await this.http.get("DbAdmin/GetImportStatus");
+  async getJob() {
+    return await this.apiWrapper2<IDbJob>(async () => {
+      return await this.http.get("DbAdmin/GetJobStatus");
     });
   }
 
@@ -30,6 +30,12 @@ export default class DbAdminApi extends BaseApi {
         fileName: file.fileName,
         folder: file.folder,
       });
+    });
+  }
+
+  async runMigrations() {
+    return await this.apiWrapper2(async () => {
+      return await this.http.post("DbAdmin/RunMigrations");
     });
   }
 

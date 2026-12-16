@@ -14,12 +14,12 @@ namespace CvUpAPI.Controllers
     public class DbAdminController : ControllerBase
     {
         private readonly IDbAdminQueries _queries;
-        private readonly IDbImportService _importService;
+        private readonly IDbJobService _jobService;
 
-        public DbAdminController(IDbAdminQueries queries, IDbImportService importService)
+        public DbAdminController(IDbAdminQueries queries, IDbJobService jobService)
         {
             _queries = queries;
-            _importService = importService;
+            _jobService = jobService;
         }
 
         // The UI shows the link only when this succeeds
@@ -37,26 +37,35 @@ namespace CvUpAPI.Controllers
             var status = await _queries.GetStatus();
             var applied = status.migrations.Select(x => x.filename).ToHashSet();
 
-            status.migrations.AddRange(_importService.GetMigrationFiles()
+            status.migrations.AddRange(_jobService.GetMigrationFiles()
                 .Where(x => !applied.Contains(x))
                 .Select(x => new DbMigrationModel { filename = x }));
-            status.backups = _importService.GetBackupFiles();
+            status.backups = _jobService.GetBackupFiles();
 
             return status;
         }
 
         [HttpGet]
-        [Route("GetImportStatus")]
-        public DbImportStatusModel GetImportStatus()
+        [Route("GetJobStatus")]
+        public DbJobStatusModel GetJobStatus()
         {
-            return _importService.GetStatus();
+            return _jobService.GetStatus();
         }
 
         [HttpPost]
         [Route("StartImport")]
         public async Task<IActionResult> StartImport(DbImportRequestModel request)
         {
-            var error = await _importService.Start(request);
+            var error = await _jobService.StartImport(request);
+
+            return error == null ? Ok() : BadRequest(error);
+        }
+
+        [HttpPost]
+        [Route("RunMigrations")]
+        public IActionResult RunMigrations()
+        {
+            var error = _jobService.StartMigrations();
 
             return error == null ? Ok() : BadRequest(error);
         }
@@ -65,9 +74,9 @@ namespace CvUpAPI.Controllers
         [Route("DeleteOldCopy")]
         public async Task<IActionResult> DeleteOldCopy(string name)
         {
-            if (_importService.GetStatus().state == "running")
+            if (_jobService.GetStatus().state == "running")
             {
-                return BadRequest("Wait for the import to finish");
+                return BadRequest("Wait for the running job to finish");
             }
 
             var error = await _queries.DeleteOldCopy(name);

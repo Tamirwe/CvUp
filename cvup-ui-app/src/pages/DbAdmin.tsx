@@ -1,4 +1,4 @@
-import { ReactNode, useEffect, useState } from "react";
+import { PropsWithChildren, ReactNode, useEffect, useState } from "react";
 import { observer } from "mobx-react";
 import {
   Alert,
@@ -20,6 +20,7 @@ import {
 import { format } from "date-fns";
 import { useStore } from "../Hooks/useStore";
 import { AlertConfirmDialogEnum } from "../models/GeneralEnums";
+import { IDbJob } from "../models/GeneralModels";
 
 const POLL_MS = 2000;
 // The API deletes only names like this. cvupdb_import is an unfinished import, not a copy.
@@ -43,7 +44,14 @@ interface ISectionProps {
   action?: (row: string[]) => ReactNode;
 }
 
-const Section = ({ title, head, rows, empty, action }: ISectionProps) => (
+const Section = ({
+  title,
+  head,
+  rows,
+  empty,
+  action,
+  children,
+}: PropsWithChildren<ISectionProps>) => (
   <Paper variant="outlined" sx={{ p: 2, overflowX: "auto" }}>
     <Typography variant="h6">{title}</Typography>
     {rows.length === 0 ? (
@@ -74,31 +82,77 @@ const Section = ({ title, head, rows, empty, action }: ISectionProps) => (
         </TableBody>
       </Table>
     )}
+    {children && <Box sx={{ display: "grid", gap: 2, mt: 2 }}>{children}</Box>}
   </Paper>
+);
+
+interface IJobProgressProps {
+  job: IDbJob;
+  runningText: string;
+  doneText: string;
+  failedText: string;
+}
+
+const JobProgress = ({
+  job,
+  runningText,
+  doneText,
+  failedText,
+}: IJobProgressProps) => (
+  <>
+    {job.state === "running" && (
+      <>
+        <Typography>{runningText}</Typography>
+        <LinearProgress />
+      </>
+    )}
+    {job.state === "done" && <Alert severity="success">{doneText}</Alert>}
+    {job.state === "failed" && <Alert severity="error">{failedText}</Alert>}
+    {job.lines.length > 0 && (
+      <Box
+        component="pre"
+        sx={{
+          m: 0,
+          p: 1,
+          maxHeight: 260,
+          overflow: "auto",
+          fontSize: "0.8rem",
+          whiteSpace: "pre-wrap",
+          bgcolor: "action.hover",
+        }}
+      >
+        {job.lines.join("\n")}
+      </Box>
+    )}
+  </>
 );
 
 export const DbAdmin = observer(() => {
   const { dbAdminStore, generalStore } = useStore();
-  const { status, importStatus, isImporting } = dbAdminStore;
+  const { status, job, isRunning } = dbAdminStore;
   const [selected, setSelected] = useState("");
   const [startError, setStartError] = useState("");
+  const [migrationsError, setMigrationsError] = useState("");
   const [deleteError, setDeleteError] = useState("");
   const [deleting, setDeleting] = useState("");
 
   useEffect(() => {
-    dbAdminStore.getImportStatus();
+    dbAdminStore.getJob();
   }, []);
 
-  // On entry, and again when an import ends
+  // On entry, and again when a job ends. A short job can end before it was ever seen
+  // running, so the end time is checked too.
   useEffect(() => {
-    if (!isImporting) {
+    if (!isRunning) {
       dbAdminStore.getStatus();
       return;
     }
 
-    const timer = setInterval(() => dbAdminStore.getImportStatus(), POLL_MS);
+    const timer = setInterval(() => dbAdminStore.getJob(), POLL_MS);
     return () => clearInterval(timer);
-  }, [isImporting]);
+  }, [isRunning, job?.finishedAt]);
+
+  const missing = (status?.migrations ?? []).filter((x) => !x.appliedAt);
 
   const fileKey = (x: { folder: string; fileName: string }) =>
     `${x.folder}\\${x.fileName}`;
@@ -118,6 +172,18 @@ export const DbAdmin = observer(() => {
 
     if (isConfirmed) {
       setStartError(await dbAdminStore.startImport(file));
+    }
+  };
+
+  const handleMigrations = async () => {
+    const isConfirmed = await generalStore.alertConfirmDialog(
+      AlertConfirmDialogEnum.Confirm,
+      "Run missing migrations",
+      `Run on the dev database: ${missing.map((x) => x.filename).join(", ")}?`
+    );
+
+    if (isConfirmed) {
+      setMigrationsError(await dbAdminStore.runMigrations());
     }
   };
 
@@ -171,7 +237,7 @@ export const DbAdmin = observer(() => {
               labelId="backupFileLabel"
               label="Backup file"
               value={selected}
-              disabled={isImporting}
+              disabled={isRunning}
               onChange={(e) => setSelected(e.target.value)}
             >
               {(status?.backups ?? []).map((x) => (
@@ -184,7 +250,7 @@ export const DbAdmin = observer(() => {
           </FormControl>
           <Button
             variant="contained"
-            disabled={!selected || isImporting}
+            disabled={!selected || isRunning}
             onClick={handleImport}
           >
             Import
@@ -197,42 +263,15 @@ export const DbAdmin = observer(() => {
           </Typography>
         )}
         {startError && <Alert severity="error">{startError}</Alert>}
-        {isImporting && (
-          <>
-            <Typography>
-              Importing {importStatus?.fileName}. It takes a few minutes, and
-              you can keep working meanwhile.
-            </Typography>
-            <LinearProgress />
-          </>
-        )}
-        {importStatus?.state === "done" && (
-          <Alert severity="success">
-            {importStatus.fileName} was imported at{" "}
-            {formatDate(importStatus.finishedAt)}. CV search still uses the old
-            index until LuceneConsoleApp is run.
-          </Alert>
-        )}
-        {importStatus?.state === "failed" && (
-          <Alert severity="error">
-            The import of {importStatus.fileName} failed. The details are below.
-          </Alert>
-        )}
-        {!!importStatus?.lines.length && (
-          <Box
-            component="pre"
-            sx={{
-              m: 0,
-              p: 1,
-              maxHeight: 260,
-              overflow: "auto",
-              fontSize: "0.8rem",
-              whiteSpace: "pre-wrap",
-              bgcolor: "action.hover",
-            }}
-          >
-            {importStatus.lines.join("\n")}
-          </Box>
+        {job?.kind === "import" && (
+          <JobProgress
+            job={job}
+            runningText={`Importing ${job.fileName}. It takes a few minutes, and you can keep working meanwhile.`}
+            doneText={`${job.fileName} was imported at ${formatDate(
+              job.finishedAt
+            )}. CV search still uses the old index until LuceneConsoleApp is run.`}
+            failedText={`The import of ${job.fileName} failed. The details are below.`}
+          />
         )}
       </Paper>
 
@@ -246,7 +285,31 @@ export const DbAdmin = observer(() => {
               formatDate(x.appliedAt) || "Missing",
             ])}
             empty="No migrations"
-          />
+          >
+            {missing.length > 0 && (
+              <Button
+                variant="contained"
+                sx={{ justifySelf: "start" }}
+                disabled={isRunning}
+                onClick={handleMigrations}
+              >
+                Run missing ({missing.length})
+              </Button>
+            )}
+            {migrationsError && (
+              <Alert severity="error">{migrationsError}</Alert>
+            )}
+            {job?.kind === "migrations" && (
+              <JobProgress
+                job={job}
+                runningText="Running the missing migrations"
+                doneText={`The migrations ran at ${formatDate(
+                  job.finishedAt
+                )}. If tables or columns changed, update the C# models (DataModelsLibrary/ReadMe.txt).`}
+                failedText="The run did not finish, the details are below. A migration that fails is undone, and the files after it do not run."
+              />
+            )}
+          </Section>
           <Section
             title="Job queue"
             head={["Queue", "Status", "Jobs"]}
@@ -270,7 +333,7 @@ export const DbAdmin = observer(() => {
                 <Button
                   size="small"
                   color="error"
-                  disabled={isImporting || !!deleting}
+                  disabled={isRunning || !!deleting}
                   onClick={() => handleDelete(name, size)}
                 >
                   {deleting === name ? "Deleting..." : "Delete"}

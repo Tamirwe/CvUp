@@ -1,7 +1,7 @@
 import { makeAutoObservable, runInAction } from "mobx";
 import {
   IDbBackupFile,
-  IDbImportStatus,
+  IDbJob,
   IDbStatus,
 } from "../models/GeneralModels";
 import DbAdminApi from "./api/DbAdminApi";
@@ -19,15 +19,15 @@ export class DbAdminStore {
   hasAccess = false;
   status?: IDbStatus;
   statusError = "";
-  importStatus?: IDbImportStatus;
+  job?: IDbJob;
 
   constructor() {
     makeAutoObservable(this);
     this.dbAdminApi = new DbAdminApi();
   }
 
-  get isImporting() {
-    return this.importStatus?.state === "running";
+  get isRunning() {
+    return this.job?.state === "running";
   }
 
   async checkAccess() {
@@ -52,13 +52,13 @@ export class DbAdminStore {
     });
   }
 
-  async getImportStatus() {
-    const res = await this.dbAdminApi.getImportStatus();
+  async getJob() {
+    const res = await this.dbAdminApi.getJob();
 
     // A failed poll keeps the last known state, the next one will update it
     if (res.isSuccess) {
       runInAction(() => {
-        this.importStatus = res.data;
+        this.job = res.data;
       });
     }
   }
@@ -66,11 +66,21 @@ export class DbAdminStore {
   // Returns an error message, or an empty string when the import started
   async startImport(file: IDbBackupFile) {
     const res = await this.dbAdminApi.startImport(file);
-    await this.getImportStatus();
+    await this.getJob();
 
     return res.isSuccess
       ? ""
       : getErrorMessage(res.errorData, "The import could not be started");
+  }
+
+  // Returns an error message, or an empty string when the migrations started
+  async runMigrations() {
+    const res = await this.dbAdminApi.runMigrations();
+    await this.getJob();
+
+    return res.isSuccess
+      ? ""
+      : getErrorMessage(res.errorData, "The migrations could not be started");
   }
 
   // Returns an error message, or an empty string when the copy was deleted

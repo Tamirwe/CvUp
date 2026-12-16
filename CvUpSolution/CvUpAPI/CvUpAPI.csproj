@@ -40,6 +40,11 @@
   </ItemGroup>
 
   <ItemGroup>
+    <!-- The database page lists the migrations that this version needs -->
+    <EmbeddedResource Include="..\DataModelsLibrary\Sql\migrations\*.sql" LogicalName="migrations/%(Filename)%(Extension)" />
+  </ItemGroup>
+
+  <ItemGroup>
     <None Include="..\OpenAiLibrary\PositionPropsWriter\position_description_prompt.txt">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
       <Link>position_description_prompt.txt</Link>

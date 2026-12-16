@@ -8,7 +8,7 @@ namespace CvUpAPI.Controllers
 {
     // Development only, see DbAdminSetup
     [Authorize]
-    [DbAdminOnly]
+    [DbAdminOnly(LocalOnly = true)]
     [Route("[controller]")]
     [ApiController]
     public class DbAdminController : ControllerBase
@@ -20,29 +20,6 @@ namespace CvUpAPI.Controllers
         {
             _queries = queries;
             _jobService = jobService;
-        }
-
-        // The UI shows the link only when this succeeds
-        [HttpGet]
-        [Route("GetAccess")]
-        public IActionResult GetAccess()
-        {
-            return Ok();
-        }
-
-        [HttpGet]
-        [Route("GetStatus")]
-        public async Task<DbStatusModel> GetStatus()
-        {
-            var status = await _queries.GetStatus();
-            var applied = status.migrations.Select(x => x.filename).ToHashSet();
-
-            status.migrations.AddRange(_jobService.GetMigrationFiles()
-                .Where(x => !applied.Contains(x))
-                .Select(x => new DbMigrationModel { filename = x }));
-            status.backups = _jobService.GetBackupFiles();
-
-            return status;
         }
 
         [HttpGet]

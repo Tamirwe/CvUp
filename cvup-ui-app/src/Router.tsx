@@ -40,10 +40,9 @@ const CandidatesReport = lazy(() =>
     default: m.CandidatesReport,
   }))
 );
-// Dev server only: the condition is false in a build, so the page is left out of it
-const DbAdmin = import.meta.env.DEV
-  ? lazy(() => import("./pages/DbAdmin").then((m) => ({ default: m.DbAdmin })))
-  : null;
+const DbAdmin = lazy(() =>
+  import("./pages/DbAdmin").then((m) => ({ default: m.DbAdmin }))
+);
 
 const AuthRoutes = () => {
   const rootStore = useStore();
@@ -73,7 +72,7 @@ const Router = () => {
               <Route path="/position/:pid" element={<Position />} />
               <Route path="/dashboard" element={<Dashboard />} />
               <Route path="/candidatesreport" element={<CandidatesReport />} />
-              {DbAdmin && <Route path="/dbadmin" element={<DbAdmin />} />}
+              <Route path="/dbadmin" element={<DbAdmin />} />
             </Route>
           </Route>
         </Route>

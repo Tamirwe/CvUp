@@ -3,6 +3,9 @@ namespace DataModelsLibrary.Models
     public class DbStatusModel
     {
         public string database { get; set; } = "";
+        public bool isDev { get; set; }
+        // False until migrate.ps1 -Init ran: then it is not known which migrations ran
+        public bool hasMigrationLog { get; set; }
         public DbSummaryModel? summary { get; set; }
         public List<DbSizeModel> tables { get; set; } = new();
         public List<DbSizeModel> otherDatabases { get; set; } = new();

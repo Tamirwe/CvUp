@@ -46,9 +46,7 @@ export const SettingsMenu = observer(({ withLabel = false }: IProps) => {
   const open = Boolean(anchorEl);
 
   useEffect(() => {
-    if (import.meta.env.DEV) {
-      dbAdminStore.checkAccess();
-    }
+    dbAdminStore.checkAccess();
   }, []);
 
   const handleClick = (event: React.MouseEvent<HTMLElement>) => {
@@ -240,12 +238,12 @@ export const SettingsMenu = observer(({ withLabel = false }: IProps) => {
           </Avatar>
           Send Contract to Customer
         </MenuItem>
-        {import.meta.env.DEV && dbAdminStore.hasAccess && (
+        {dbAdminStore.hasAccess && (
           <MenuItem onClick={() => navigate("/dbadmin")}>
             <Avatar>
               <MdStorage />
             </Avatar>
-            Database (dev)
+            Database
           </MenuItem>
         )}
         {!withLabel && (

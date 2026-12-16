@@ -6,19 +6,22 @@ using System.Reflection;
 
 namespace CvUpAPI.DbAdmin
 {
-    // The database page can replace the whole database, so outside Development its controller
-    // is removed and its services are not registered: the addresses do not exist (404).
+    // DbStatusController only reads, and exists everywhere. DbAdminController can replace the whole
+    // database, so outside Development it is removed and its services are not registered: the
+    // addresses do not exist (404).
     public static class DbAdminSetup
     {
         public static void AddDbAdmin(this WebApplicationBuilder builder, IMvcBuilder mvc)
         {
+            builder.Services.AddTransient<IDbAdminQueries, DbAdminQueries>();
+            builder.Services.AddTransient<IDbStatusService, DbStatusService>();
+
             if (!builder.Environment.IsDevelopment())
             {
                 mvc.ConfigureApplicationPartManager(m => m.FeatureProviders.Add(new RemoveDbAdminController()));
                 return;
             }
 
-            builder.Services.AddTransient<IDbAdminQueries, DbAdminQueries>();
             builder.Services.AddSingleton<DbSwapGate>();
             // One for the whole process: it holds the state of the running import
             builder.Services.AddSingleton<IDbJobService, DbJobService>();

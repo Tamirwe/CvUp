@@ -12,8 +12,8 @@ const getErrorMessage = (errorData: any, defaultMessage: string) => {
   return typeof message === "string" && message ? message : defaultMessage;
 };
 
-// The database page. It exists only on the dev server: the API has no DbAdmin
-// controller outside Development, and the link and the route are not in the build.
+// The database page. Production only shows the status: the API has no DbAdmin
+// controller (import, migrations, delete) outside Development.
 export class DbAdminStore {
   private dbAdminApi;
   hasAccess = false;

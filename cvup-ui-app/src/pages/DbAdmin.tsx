@@ -20,10 +20,13 @@ import {
 import { format } from "date-fns";
 import { useStore } from "../Hooks/useStore";
 import { AlertConfirmDialogEnum } from "../models/GeneralEnums";
-import { IDbJob } from "../models/GeneralModels";
+import { IDbJob, IDbStatus } from "../models/GeneralModels";
 
 const POLL_MS = 2000;
 // The API deletes only names like this. cvupdb_import is an unfinished import, not a copy.
+// The backup runs every night at 1:00, with retries until 4:00
+const BACKUP_MAX_AGE_HOURS = 28;
+const BACKUPS_TO_SHOW = 5;
 const OLD_COPY = /_before_\d{8}_\d{4}$/;
 const DATE_FORMAT = "dd/MM/yyyy HH:mm";
 
@@ -127,6 +130,109 @@ const JobProgress = ({
   </>
 );
 
+const Commands = ({ lines }: { lines: string[] }) => (
+  <Box
+    component="pre"
+    sx={{
+      m: 0,
+      p: 1,
+      overflowX: "auto",
+      fontSize: "0.8rem",
+      bgcolor: "action.hover",
+    }}
+  >
+    {lines.join("\n")}
+  </Box>
+);
+
+// Production: what is going on, and how to do the things that have no button here
+const ProdStatus = ({ status }: { status: IDbStatus }) => {
+  const newest = status.backups[0];
+  const missing = status.migrations.filter((x) => !x.appliedAt);
+  const isBackupRecent =
+    !!newest &&
+    Date.now() - new Date(newest.modified).getTime() <
+      BACKUP_MAX_AGE_HOURS * 60 * 60 * 1000;
+
+  return (
+    <>
+      <Alert severity="info">
+        This page only shows information. It has no buttons for importing,
+        deleting or running migrations, because a wrong click, or someone else
+        using your login, could damage the real data. Those are done on the
+        server, and the commands are shown here when they are needed.
+      </Alert>
+
+      <Section
+        title="Backups"
+        head={["File", "Created", "Size"]}
+        rows={status.backups
+          .slice(0, BACKUPS_TO_SHOW)
+          .map((x) => [
+            x.fileName,
+            formatDate(x.modified),
+            formatSize(x.sizeBytes),
+          ])}
+        empty="No backup file was found. The site may not have permission to read the backups folder."
+      >
+        {newest && (
+          <Alert severity={isBackupRecent ? "success" : "error"}>
+            {isBackupRecent
+              ? `The last backup is from ${formatDate(newest.modified)}.`
+              : `There is no backup since ${formatDate(
+                  newest.modified
+                )}. Check that the scheduler service is running on the server.`}
+          </Alert>
+        )}
+      </Section>
+
+      {status.hasMigrationLog ? (
+        <Section
+          title="Migrations (database changes)"
+          head={["File", "Ran at"]}
+          rows={status.migrations.map((x) => [
+            x.filename,
+            formatDate(x.appliedAt) || "Waiting",
+          ])}
+          empty="No migrations"
+        >
+          {missing.length === 0 ? (
+            <Alert severity="success">
+              Up to date. There is nothing to run.
+            </Alert>
+          ) : (
+            <>
+              <Alert severity="warning">
+                {missing.length} waiting to run. Check that there is a backup
+                from last night, then run this on the server, in the Sql\tools
+                folder:
+              </Alert>
+              <Commands lines={[".\\migrate.ps1 -Env prod -Apply"]} />
+            </>
+          )}
+        </Section>
+      ) : (
+        <Paper variant="outlined" sx={{ p: 2, display: "grid", gap: 2 }}>
+          <Typography variant="h6">Migrations (database changes)</Typography>
+          <Alert severity="info">
+            Production does not keep a list of the changes that ran yet, so this
+            page can&apos;t tell if something is missing. To start the list, run
+            this once on the server, in the Sql\tools folder (it needs a
+            .env.prod file, see .env.example):
+          </Alert>
+          <Commands
+            lines={[
+              ".\\migrate.ps1 -Env prod -Init",
+              ".\\setup-roles.ps1 -Env prod",
+              ".\\migrate.ps1 -Env prod -Apply",
+            ]}
+          />
+        </Paper>
+      )}
+    </>
+  );
+};
+
 export const DbAdmin = observer(() => {
   const { dbAdminStore, generalStore } = useStore();
   const { status, job, isRunning } = dbAdminStore;
@@ -136,9 +242,12 @@ export const DbAdmin = observer(() => {
   const [deleteError, setDeleteError] = useState("");
   const [deleting, setDeleting] = useState("");
 
+  // Production has no jobs, see DbAdminStore
   useEffect(() => {
-    dbAdminStore.getJob();
-  }, []);
+    if (status?.isDev) {
+      dbAdminStore.getJob();
+    }
+  }, [status?.isDev]);
 
   // On entry, and again when a job ends. A short job can end before it was ever seen
   // running, so the end time is checked too.
@@ -213,7 +322,7 @@ export const DbAdmin = observer(() => {
         maxWidth: 1000,
       }}
     >
-      <h1>Database (dev)</h1>
+      <h1>Database{status && (status.isDev ? " (dev)" : " (production)")}</h1>
 
       {dbAdminStore.statusError && (
         <Alert severity="error">{dbAdminStore.statusError}</Alert>
@@ -228,88 +337,94 @@ export const DbAdmin = observer(() => {
         </Typography>
       )}
 
-      <Paper variant="outlined" sx={{ p: 2, display: "grid", gap: 2 }}>
-        <Typography variant="h6">Import a prod backup</Typography>
-        <Box sx={{ display: "flex", gap: 2, flexWrap: "wrap" }}>
-          <FormControl size="small" sx={{ flex: "1 1 320px" }}>
-            <InputLabel id="backupFileLabel">Backup file</InputLabel>
-            <Select
-              labelId="backupFileLabel"
-              label="Backup file"
-              value={selected}
-              disabled={isRunning}
-              onChange={(e) => setSelected(e.target.value)}
+      {status && !status.isDev && <ProdStatus status={status} />}
+
+      {status?.isDev && (
+        <Paper variant="outlined" sx={{ p: 2, display: "grid", gap: 2 }}>
+          <Typography variant="h6">Import a prod backup</Typography>
+          <Box sx={{ display: "flex", gap: 2, flexWrap: "wrap" }}>
+            <FormControl size="small" sx={{ flex: "1 1 320px" }}>
+              <InputLabel id="backupFileLabel">Backup file</InputLabel>
+              <Select
+                labelId="backupFileLabel"
+                label="Backup file"
+                value={selected}
+                disabled={isRunning}
+                onChange={(e) => setSelected(e.target.value)}
+              >
+                {(status?.backups ?? []).map((x) => (
+                  <MenuItem key={fileKey(x)} value={fileKey(x)}>
+                    {x.fileName} ({formatSize(x.sizeBytes)},{" "}
+                    {x.folder.split("\\").pop()})
+                  </MenuItem>
+                ))}
+              </Select>
+            </FormControl>
+            <Button
+              variant="contained"
+              disabled={!selected || isRunning}
+              onClick={handleImport}
             >
-              {(status?.backups ?? []).map((x) => (
-                <MenuItem key={fileKey(x)} value={fileKey(x)}>
-                  {x.fileName} ({formatSize(x.sizeBytes)},{" "}
-                  {x.folder.split("\\").pop()})
-                </MenuItem>
-              ))}
-            </Select>
-          </FormControl>
-          <Button
-            variant="contained"
-            disabled={!selected || isRunning}
-            onClick={handleImport}
-          >
-            Import
-          </Button>
-        </Box>
-        {status?.backups.length === 0 && (
-          <Typography color="text.secondary">
-            No cvupdb_*.sql.gz file was found in Downloads or in the backups
-            folder.
-          </Typography>
-        )}
-        {startError && <Alert severity="error">{startError}</Alert>}
-        {job?.kind === "import" && (
-          <JobProgress
-            job={job}
-            runningText={`Importing ${job.fileName}. It takes a few minutes, and you can keep working meanwhile.`}
-            doneText={`${job.fileName} was imported at ${formatDate(
-              job.finishedAt
-            )}. CV search still uses the old index until LuceneConsoleApp is run.`}
-            failedText={`The import of ${job.fileName} failed. The details are below.`}
-          />
-        )}
-      </Paper>
+              Import
+            </Button>
+          </Box>
+          {status?.backups.length === 0 && (
+            <Typography color="text.secondary">
+              No cvupdb_*.sql.gz file was found in Downloads or in the backups
+              folder.
+            </Typography>
+          )}
+          {startError && <Alert severity="error">{startError}</Alert>}
+          {job?.kind === "import" && (
+            <JobProgress
+              job={job}
+              runningText={`Importing ${job.fileName}. It takes a few minutes, and you can keep working meanwhile.`}
+              doneText={`${job.fileName} was imported at ${formatDate(
+                job.finishedAt
+              )}. CV search still uses the old index until LuceneConsoleApp is run.`}
+              failedText={`The import of ${job.fileName} failed. The details are below.`}
+            />
+          )}
+        </Paper>
+      )}
 
       {status && (
         <>
-          <Section
-            title="Migrations"
-            head={["File", "Ran at"]}
-            rows={status.migrations.map((x) => [
-              x.filename,
-              formatDate(x.appliedAt) || "Missing",
-            ])}
-            empty="No migrations"
-          >
-            {missing.length > 0 && (
-              <Button
-                variant="contained"
-                sx={{ justifySelf: "start" }}
-                disabled={isRunning}
-                onClick={handleMigrations}
-              >
-                Run missing ({missing.length})
-              </Button>
-            )}
-            {migrationsError && (
-              <Alert severity="error">{migrationsError}</Alert>
-            )}
-            {job?.kind === "migrations" && (
-              <JobProgress
-                job={job}
-                runningText="Running the missing migrations"
-                doneText={`The migrations ran at ${formatDate(
-                  job.finishedAt
-                )}. If tables or columns changed, update the C# models (DataModelsLibrary/ReadMe.txt).`}
-                failedText="The run did not finish, the details are below. A migration that fails is undone, and the files after it do not run."
-              />
-            )}
-          </Section>
+          {status.isDev && (
+            <Section
+              title="Migrations"
+              head={["File", "Ran at"]}
+              rows={status.migrations.map((x) => [
+                x.filename,
+                formatDate(x.appliedAt) || "Missing",
+              ])}
+              empty="No migrations"
+            >
+              {missing.length > 0 && (
+                <Button
+                  variant="contained"
+                  sx={{ justifySelf: "start" }}
+                  disabled={isRunning}
+                  onClick={handleMigrations}
+                >
+                  Run missing ({missing.length})
+                </Button>
+              )}
+              {migrationsError && (
+                <Alert severity="error">{migrationsError}</Alert>
+              )}
+              {job?.kind === "migrations" && (
+                <JobProgress
+                  job={job}
+                  runningText="Running the missing migrations"
+                  doneText={`The migrations ran at ${formatDate(
+                    job.finishedAt
+                  )}. If tables or columns changed, update the C# models (DataModelsLibrary/ReadMe.txt).`}
+                  failedText="The run did not finish, the details are below. A migration that fails is undone, and the files after it do not run."
+                />
+              )}
+            </Section>
+          )}
           <Section
             title="Job queue"
             head={["Queue", "Status", "Jobs"]}
@@ -320,27 +435,29 @@ export const DbAdmin = observer(() => {
             ])}
             empty="The queue is empty"
           />
-          <Section
-            title="Databases left from imports"
-            head={["Name", "Size"]}
-            rows={status.otherDatabases.map((x) => [
-              x.name,
-              formatSize(x.sizeBytes),
-            ])}
-            empty="None"
-            action={([name, size]) =>
-              OLD_COPY.test(name) && (
-                <Button
-                  size="small"
-                  color="error"
-                  disabled={isRunning || !!deleting}
-                  onClick={() => handleDelete(name, size)}
-                >
-                  {deleting === name ? "Deleting..." : "Delete"}
-                </Button>
-              )
-            }
-          />
+          {status.isDev && (
+            <Section
+              title="Databases left from imports"
+              head={["Name", "Size"]}
+              rows={status.otherDatabases.map((x) => [
+                x.name,
+                formatSize(x.sizeBytes),
+              ])}
+              empty="None"
+              action={([name, size]) =>
+                OLD_COPY.test(name) && (
+                  <Button
+                    size="small"
+                    color="error"
+                    disabled={isRunning || !!deleting}
+                    onClick={() => handleDelete(name, size)}
+                  >
+                    {deleting === name ? "Deleting..." : "Delete"}
+                  </Button>
+                )
+              }
+            />
+          )}
           {deleteError && <Alert severity="error">{deleteError}</Alert>}
           <Section
             title="Tables"

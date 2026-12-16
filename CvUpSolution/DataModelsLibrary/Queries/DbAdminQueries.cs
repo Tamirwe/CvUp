@@ -6,7 +6,7 @@ using System.Text.RegularExpressions;
 
 namespace DataModelsLibrary.Queries
 {
-    // The whole database, not one company: used only by the dev database page.
+    // The whole database, not one company: used only by the database page.
     public class DbAdminQueries : IDbAdminQueries
     {
         public async Task<DbStatusModel> GetStatus()
@@ -42,10 +42,10 @@ namespace DataModelsLibrary.Queries
                 FROM job_queue GROUP BY queue_name, status ORDER BY queue_name, status
                 """).ToListAsync();
 
-            var hasLog = (await db.Database.SqlQuery<bool>(
+            status.hasMigrationLog = (await db.Database.SqlQuery<bool>(
                 $"SELECT to_regclass('public.schema_migrations') IS NOT NULL AS \"Value\"").ToListAsync()).First();
 
-            if (hasLog)
+            if (status.hasMigrationLog)
             {
                 status.migrations = await db.Database.SqlQuery<DbMigrationModel>($"""
                     SELECT filename, applied_at AS "appliedAt" FROM schema_migrations ORDER BY filename

@@ -8,13 +8,13 @@ import BaseApi from "./BaseApi";
 export default class DbAdminApi extends BaseApi {
   async getAccess() {
     return await this.apiWrapper2(async () => {
-      return await this.http.get("DbAdmin/GetAccess");
+      return await this.http.get("DbStatus/GetAccess");
     });
   }
 
   async getStatus() {
     return await this.apiWrapper2<IDbStatus>(async () => {
-      return await this.http.get("DbAdmin/GetStatus");
+      return await this.http.get("DbStatus/GetStatus");
     });
   }
 

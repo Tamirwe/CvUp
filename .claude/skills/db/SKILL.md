@@ -61,7 +61,7 @@ Run `explain` with `cvup_agent_ro`. Use `explain analyze` only for a `select`, a
 
 ## Importing a prod backup into dev
 
-The user can also do this alone, in the app under Settings > Database (dev). It runs the same script.
+The user can also do this alone, in the app on dev, under Settings > Database. It runs the same script.
 
 1. The user names the file. Do not pick one yourself. If only a name or folder is given, check that exactly that file exists.
 2. Run `.\import-backup.ps1 -File <path>` in the background; it takes several minutes. It loads into

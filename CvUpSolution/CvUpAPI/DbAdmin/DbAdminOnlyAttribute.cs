@@ -4,11 +4,14 @@ using System.Net;
 
 namespace CvUpAPI.DbAdmin
 {
-    // Lets in one user, DB_ADMIN_USER_ID in .env, and only from this computer.
+    // Lets in one user, DB_ADMIN_USER_ID in .env. Nobody gets in when it is not set.
     // The id is read from the token of this request and not from Globals.UserId, which is
     // shared by all the requests and may already hold another user.
     public class DbAdminOnlyAttribute : Attribute, IAuthorizationFilter
     {
+        // Only from the computer that the API runs on
+        public bool LocalOnly { get; set; }
+
         public void OnAuthorization(AuthorizationFilterContext context)
         {
             var http = context.HttpContext;
@@ -17,7 +20,7 @@ namespace CvUpAPI.DbAdmin
             var ip = http.Connection.RemoteIpAddress;
 
             if (string.IsNullOrWhiteSpace(allowedUserId) || userId != allowedUserId.Trim()
-                || ip == null || !IPAddress.IsLoopback(ip))
+                || (LocalOnly && (ip == null || !IPAddress.IsLoopback(ip))))
             {
                 context.Result = new StatusCodeResult(StatusCodes.Status403Forbidden);
             }

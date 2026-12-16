@@ -10,7 +10,7 @@ namespace CvUpAPI.DbAdmin
     {
         private const int MaxLines = 300;
 
-        private readonly IConfiguration _configuration;
+        private readonly IDbStatusService _statusService;
         private readonly IDbAdminQueries _queries;
         private readonly DbSwapGate _gate;
         private readonly ILogger<DbJobService> _logger;
@@ -18,49 +18,14 @@ namespace CvUpAPI.DbAdmin
         private readonly object _lock = new();
         private DbJobStatusModel _status = new();
 
-        public DbJobService(IConfiguration configuration, IDbAdminQueries queries, DbSwapGate gate,
+        public DbJobService(IDbStatusService statusService, IDbAdminQueries queries, DbSwapGate gate,
             IWebHostEnvironment environment, ILogger<DbJobService> logger)
         {
-            _configuration = configuration;
+            _statusService = statusService;
             _queries = queries;
             _gate = gate;
             _logger = logger;
             _sqlFolder = Path.GetFullPath(Path.Combine(environment.ContentRootPath, "..", "DataModelsLibrary", "Sql"));
-        }
-
-        public List<DbBackupFileModel> GetBackupFiles()
-        {
-            var folders = new List<string>
-            {
-                Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), "Downloads")
-            };
-
-            var cvsRoot = _configuration["CVS_ROOT_FOLDER"];
-
-            if (!string.IsNullOrWhiteSpace(cvsRoot))
-            {
-                folders.Add(Path.Combine(cvsRoot, "dataBaseBackupFiles"));
-            }
-
-            return folders.Where(Directory.Exists)
-                .SelectMany(folder => new DirectoryInfo(folder).GetFiles("cvupdb_*.sql.gz"))
-                .OrderByDescending(x => x.LastWriteTime)
-                .Select(x => new DbBackupFileModel
-                {
-                    fileName = x.Name,
-                    folder = x.DirectoryName!,
-                    sizeBytes = x.Length,
-                    modified = x.LastWriteTime,
-                }).ToList();
-        }
-
-        public List<string> GetMigrationFiles()
-        {
-            var folder = Path.Combine(_sqlFolder, "migrations");
-
-            return Directory.Exists(folder)
-                ? Directory.GetFiles(folder, "*.sql").Select(x => Path.GetFileName(x)).Order().ToList()
-                : new List<string>();
         }
 
         public DbJobStatusModel GetStatus()
@@ -82,7 +47,7 @@ namespace CvUpAPI.DbAdmin
         public async Task<string?> StartImport(DbImportRequestModel request)
         {
             // Only a file from the list, so the request cannot name any other path
-            var file = GetBackupFiles().FirstOrDefault(x => x.fileName == request.fileName && x.folder == request.folder);
+            var file = _statusService.GetBackupFiles().FirstOrDefault(x => x.fileName == request.fileName && x.folder == request.folder);
 
             if (file == null)
             {

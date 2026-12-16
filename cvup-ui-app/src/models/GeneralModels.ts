@@ -367,6 +367,8 @@ export interface IDbBackupFile {
 
 export interface IDbStatus {
   database: string;
+  isDev: boolean;
+  hasMigrationLog: boolean;
   summary: {
     sizeBytes: number;
     candidates: number;

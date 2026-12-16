@@ -60,5 +60,19 @@ namespace CvUpAPI.Controllers
 
             return error == null ? Ok() : BadRequest(error);
         }
+
+        [HttpDelete]
+        [Route("DeleteOldCopy")]
+        public async Task<IActionResult> DeleteOldCopy(string name)
+        {
+            if (_importService.GetStatus().state == "running")
+            {
+                return BadRequest("Wait for the import to finish");
+            }
+
+            var error = await _queries.DeleteOldCopy(name);
+
+            return error == null ? Ok() : BadRequest(error);
+        }
     }
 }

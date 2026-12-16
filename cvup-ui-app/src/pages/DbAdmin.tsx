@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { ReactNode, useEffect, useState } from "react";
 import { observer } from "mobx-react";
 import {
   Alert,
@@ -22,6 +22,8 @@ import { useStore } from "../Hooks/useStore";
 import { AlertConfirmDialogEnum } from "../models/GeneralEnums";
 
 const POLL_MS = 2000;
+// The API deletes only names like this. cvupdb_import is an unfinished import, not a copy.
+const OLD_COPY = /_before_\d{8}_\d{4}$/;
 const DATE_FORMAT = "dd/MM/yyyy HH:mm";
 
 const formatSize = (bytes: number) => {
@@ -37,9 +39,11 @@ interface ISectionProps {
   head: string[];
   rows: string[][];
   empty: string;
+  // An extra cell at the end of the row
+  action?: (row: string[]) => ReactNode;
 }
 
-const Section = ({ title, head, rows, empty }: ISectionProps) => (
+const Section = ({ title, head, rows, empty, action }: ISectionProps) => (
   <Paper variant="outlined" sx={{ p: 2, overflowX: "auto" }}>
     <Typography variant="h6">{title}</Typography>
     {rows.length === 0 ? (
@@ -53,6 +57,7 @@ const Section = ({ title, head, rows, empty }: ISectionProps) => (
                 {x}
               </TableCell>
             ))}
+            {action && <TableCell />}
           </TableRow>
         </TableHead>
         <TableBody>
@@ -63,6 +68,7 @@ const Section = ({ title, head, rows, empty }: ISectionProps) => (
                   {cell}
                 </TableCell>
               ))}
+              {action && <TableCell align="right">{action(row)}</TableCell>}
             </TableRow>
           ))}
         </TableBody>
@@ -76,6 +82,8 @@ export const DbAdmin = observer(() => {
   const { status, importStatus, isImporting } = dbAdminStore;
   const [selected, setSelected] = useState("");
   const [startError, setStartError] = useState("");
+  const [deleteError, setDeleteError] = useState("");
+  const [deleting, setDeleting] = useState("");
 
   useEffect(() => {
     dbAdminStore.getImportStatus();
@@ -110,6 +118,20 @@ export const DbAdmin = observer(() => {
 
     if (isConfirmed) {
       setStartError(await dbAdminStore.startImport(file));
+    }
+  };
+
+  const handleDelete = async (name: string, size: string) => {
+    const isConfirmed = await generalStore.alertConfirmDialog(
+      AlertConfirmDialogEnum.Confirm,
+      "Delete old copy",
+      `Delete ${name} (${size})? This cannot be undone.`
+    );
+
+    if (isConfirmed) {
+      setDeleting(name);
+      setDeleteError(await dbAdminStore.deleteOldCopy(name));
+      setDeleting("");
     }
   };
 
@@ -243,7 +265,20 @@ export const DbAdmin = observer(() => {
               formatSize(x.sizeBytes),
             ])}
             empty="None"
+            action={([name, size]) =>
+              OLD_COPY.test(name) && (
+                <Button
+                  size="small"
+                  color="error"
+                  disabled={isImporting || !!deleting}
+                  onClick={() => handleDelete(name, size)}
+                >
+                  {deleting === name ? "Deleting..." : "Delete"}
+                </Button>
+              )
+            }
           />
+          {deleteError && <Alert severity="error">{deleteError}</Alert>}
           <Section
             title="Tables"
             head={["Name", "Rows (estimate)", "Size"]}

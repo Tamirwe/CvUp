@@ -32,4 +32,12 @@ export default class DbAdminApi extends BaseApi {
       });
     });
   }
+
+  async deleteOldCopy(name: string) {
+    return await this.apiWrapper2(async () => {
+      return await this.http.delete("DbAdmin/DeleteOldCopy", {
+        params: { name },
+      });
+    });
+  }
 }

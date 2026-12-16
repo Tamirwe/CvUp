@@ -1,6 +1,8 @@
 using Database.models;
 using DataModelsLibrary.Models;
 using Microsoft.EntityFrameworkCore;
+using Npgsql;
+using System.Text.RegularExpressions;
 
 namespace DataModelsLibrary.Queries
 {
@@ -62,6 +64,35 @@ namespace DataModelsLibrary.Queries
                 SELECT coalesce(shobj_description(oid, 'pg_database'), '') AS "Value"
                 FROM pg_database WHERE datname = current_database() || '_import'
                 """).ToListAsync()).FirstOrDefault();
+        }
+
+        public async Task<string?> DeleteOldCopy(string name)
+        {
+            using var db = new cvupdbContext();
+            var current = db.Database.GetDbConnection().Database;
+
+            // Only the copies that import-backup.ps1 leaves. A database name cannot be a
+            // parameter, so this check is also what makes it safe to put in the command.
+            if (!Regex.IsMatch(name, $@"\A{Regex.Escape(current)}_before_[0-9]{{8}}_[0-9]{{4}}\z"))
+            {
+                return "Only old copies from imports can be deleted";
+            }
+
+            try
+            {
+#pragma warning disable EF1002 // the name was checked above
+                await db.Database.ExecuteSqlRawAsync($"DROP DATABASE \"{name}\"");
+#pragma warning restore EF1002
+                return null;
+            }
+            catch (PostgresException ex) when (ex.SqlState == PostgresErrorCodes.ObjectInUse)
+            {
+                return $"{name} is open in another program, such as pgAdmin. Close it and try again.";
+            }
+            catch (PostgresException ex) when (ex.SqlState == PostgresErrorCodes.InvalidCatalogName)
+            {
+                return $"{name} does not exist";
+            }
         }
     }
 }

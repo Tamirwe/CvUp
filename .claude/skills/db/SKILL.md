@@ -1,6 +1,6 @@
 ---
 name: db
-description: Work with the CvUp PostgreSQL databases (dev and prod). Use for any database question or change - queries, reports, schema changes, data fixes, slow queries, migrations to prod, comparing dev with prod.
+description: Work with the CvUp PostgreSQL databases (dev and prod). Use for any database question or change - queries, reports, schema changes, data fixes, slow queries, migrations to prod, comparing dev with prod, importing a prod backup file into dev.
 ---
 
 # CvUp database work
@@ -14,6 +14,7 @@ All tools are in `CvUpSolution/DataModelsLibrary/Sql/tools` (Windows PowerShell 
 | Which migrations are missing | `.\migrate.ps1` / `.\migrate.ps1 -Env prod` |
 | Run missing migrations on dev | `.\migrate.ps1 -Apply` |
 | Compare dev with prod | `.\compare-schema.ps1` |
+| Replace dev with a prod backup | `.\import-backup.ps1 -File <path>` |
 | Refresh the agent's grants | `.\setup-roles.ps1 -Env dev` |
 
 ## Rules
@@ -57,3 +58,15 @@ All tools are in `CvUpSolution/DataModelsLibrary/Sql/tools` (Windows PowerShell 
 ## Slow query
 
 Run `explain` with `cvup_agent_ro`. Use `explain analyze` only for a `select`, and first on dev.
+
+## Importing a prod backup into dev
+
+1. The user names the file. Do not pick one yourself. If only a name or folder is given, check that exactly that file exists.
+2. Run `.\import-backup.ps1 -File <path>` in the background; it takes several minutes. It loads into
+   `cvupdb_import`, checks the row counts, runs the missing migrations, compares the schema, and only then swaps the names.
+3. If it stops because something is connected to `cvupdb`, tell the user what to close. Do not end the connections yourself.
+4. If it stops after loading, `cvupdb` is unchanged. Fix the cause and run the same command with `-Continue`.
+5. The previous dev database stays as `cvupdb_before_<time>`. Report its name and size. Drop it, or a leftover
+   `cvupdb_import`, only when the user asks for that one by name.
+6. Remind the user that the local Lucene index is not rebuilt (`LuceneConsoleApp`), and that dev now holds prod's
+   `job_queue`: the local scheduler will run the waiting jobs if it is started.

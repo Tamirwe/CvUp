@@ -9,14 +9,15 @@ param(
     [ValidateSet('dev', 'prod')][string]$Env = 'dev',
     [switch]$Apply,
     [switch]$Init,
-    [string[]]$MarkApplied
+    [string[]]$MarkApplied,
+    [string]$Database
 )
 . "$PSScriptRoot\db-common.ps1"
 
 if (([int][bool]$Apply + [int][bool]$Init + [int][bool]$MarkApplied) -gt 1) {
     throw 'Use only one of -Apply, -Init, -MarkApplied.'
 }
-$settings = Read-Settings $Env
+$settings = Read-Settings $Env $Database
 $changes = $Apply -or $Init -or $MarkApplied
 
 # The status needs only the read-only login.

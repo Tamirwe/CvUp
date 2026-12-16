@@ -2,10 +2,10 @@
 #   dev:  cvup_agent_ro + cvup_agent_dev
 #   prod: cvup_agent_ro only. Run it yourself, it asks for the admin password.
 # The agent passwords are random and kept in the gitignored .env.<env>.
-param([Parameter(Mandatory)][ValidateSet('dev', 'prod')][string]$Env)
+param([Parameter(Mandatory)][ValidateSet('dev', 'prod')][string]$Env, [string]$Database)
 . "$PSScriptRoot\db-common.ps1"
 
-$settings = Read-Settings $Env
+$settings = Read-Settings $Env $Database
 Confirm-Prod $Env $settings 'create or refresh the read-only agent login'
 $path = Get-SettingsPath $Env
 

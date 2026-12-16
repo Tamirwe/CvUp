@@ -5,7 +5,8 @@ $Utf8 = New-Object System.Text.UTF8Encoding($false)
 
 function Get-SettingsPath([string]$Env) { Join-Path $PSScriptRoot ".env.$Env" }
 
-function Read-Settings([string]$Env) {
+# -Database points the tools at another dev database, used while importing a backup.
+function Read-Settings([string]$Env, [string]$Database) {
     $path = Get-SettingsPath $Env
     if (-not (Test-Path $path)) {
         throw "Missing $path. Copy .env.example to .env.$Env and fill in the server."
@@ -16,6 +17,11 @@ function Read-Settings([string]$Env) {
     }
     foreach ($key in 'HOST', 'PORT', 'DATABASE', 'ADMIN_USER') {
         if (-not $settings[$key]) { throw "$key is missing in $path" }
+    }
+    $settings.CONFIG_DATABASE = $settings.DATABASE
+    if ($Database) {
+        if ($Env -ne 'dev') { throw '-Database is for dev only.' }
+        $settings.DATABASE = $Database
     }
     $settings
 }
@@ -28,7 +34,7 @@ function Get-AdminPassword([string]$Env, $Settings) {
         $value = ($line -replace '^\s*DB_CONNECTION_STRING\s*=\s*', '').Trim().Trim('"').Trim("'")
         $builder = New-Object System.Data.Common.DbConnectionStringBuilder
         $builder.set_ConnectionString($value)
-        if ($builder['host'] -ne $Settings.HOST -or $builder['database'] -ne $Settings.DATABASE) {
+        if ($builder['host'] -ne $Settings.HOST -or $builder['database'] -ne $Settings.CONFIG_DATABASE) {
             throw "CvUpAPI/.env and .env.dev point at different databases."
         }
         return [string]$builder['password']

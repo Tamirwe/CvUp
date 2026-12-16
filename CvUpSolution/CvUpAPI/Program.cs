@@ -1,4 +1,5 @@
 using CvUpAPI;
+using CvUpAPI.DbAdmin;
 using CvUpAPI.Startup;
 using Database.models;
 using DotNetEnv.Configuration;
@@ -14,7 +15,7 @@ var builder = WebApplication.CreateBuilder(args);
 // This cleanly appends the file directly to the builder configuration instance
 builder.Configuration.AddDotNetEnv(".env");
 cvupdbContext.ConnectionString = builder.Configuration[cvupdbContext.ConnectionStringKey];
-builder.Services.AddControllers().AddJsonOptions(options =>
+var mvc = builder.Services.AddControllers().AddJsonOptions(options =>
 {
     options.JsonSerializerOptions.PropertyNamingPolicy = JsonNamingPolicy.CamelCase;
 });
@@ -110,6 +111,7 @@ builder.Services.AddSwaggerGen(option =>
 
 // Add services to the container.
 builder.Services.RegisterServices(builder);
+builder.AddDbAdmin(mvc);
 
 //builder.Services.AddControllers();
 //// Learn more about configuring Swagger/OpenAPI at https://aka.ms/aspnetcore/swashbuckle
@@ -140,6 +142,8 @@ app.ConfigureSwagger();
 //}
 
 //app.UseHttpsRedirection();
+
+app.UseDbAdmin();
 
 app.UseAuthentication();
 

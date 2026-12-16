@@ -352,3 +352,38 @@ export interface IScheduleInterview {
   location?: string;
   notes?: string;
 }
+export interface IDbSize {
+  name: string;
+  rowsEstimate: number;
+  sizeBytes: number;
+}
+
+export interface IDbBackupFile {
+  fileName: string;
+  folder: string;
+  sizeBytes: number;
+  modified: string;
+}
+
+export interface IDbStatus {
+  database: string;
+  summary: {
+    sizeBytes: number;
+    candidates: number;
+    cvs: number;
+    newestCv?: string;
+  };
+  tables: IDbSize[];
+  otherDatabases: IDbSize[];
+  queue: { queueName: string; status: string; jobs: number }[];
+  migrations: { filename: string; appliedAt?: string }[];
+  backups: IDbBackupFile[];
+}
+
+export interface IDbImportStatus {
+  state: "idle" | "running" | "done" | "failed";
+  fileName: string;
+  startedAt?: string;
+  finishedAt?: string;
+  lines: string[];
+}

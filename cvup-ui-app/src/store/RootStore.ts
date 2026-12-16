@@ -6,6 +6,7 @@ import { CustomersContactsStore } from "./CustomersContactsStore";
 import { FoldersStore } from "./FoldersStore";
 import { ScheduleInterviewStore } from "./ScheduleInterviewStore";
 import { ContractTemplatesStore } from "./ContractTemplatesStore";
+import { DbAdminStore } from "./DbAdminStore";
 
 export class RootStore {
   authStore: AuthStore;
@@ -16,6 +17,7 @@ export class RootStore {
   candsStore: CandsStore;
   scheduleInterviewStore: ScheduleInterviewStore;
   contractTemplatesStore: ContractTemplatesStore;
+  dbAdminStore: DbAdminStore;
 
   constructor() {
     this.authStore = new AuthStore(this);
@@ -26,5 +28,6 @@ export class RootStore {
     this.candsStore = new CandsStore(this);
     this.scheduleInterviewStore = new ScheduleInterviewStore(this);
     this.contractTemplatesStore = new ContractTemplatesStore(this);
+    this.dbAdminStore = new DbAdminStore();
   }
 }

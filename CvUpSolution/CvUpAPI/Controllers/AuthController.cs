@@ -133,7 +133,7 @@ namespace CvUpAPI.Controllers
 
         [HttpPost, Authorize]
         [Route("revoke")]
-        public async Task<IActionResult> Revoke(string refreshToken)
+        public async Task<IActionResult> Revoke()
         {
             await _authServise.RevokeUser(Globals.CompanyId, Globals.UserId);
             return NoContent();

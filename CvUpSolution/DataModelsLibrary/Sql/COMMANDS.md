@@ -1,68 +1,70 @@
-# Example requests for the database agent
+<div dir="rtl">
 
-Type a request in the Claude Code chat, in your own words, in English or Hebrew. Start with `/db` to make sure
-the agent follows the procedure. If you don't name an environment, dev is assumed. Replace the names, numbers
-and dates in the examples as needed.
+# פקודות לדוגמה לאיג'נט הדטה בייס
 
-## Importing a prod backup
+כותבים את הבקשה בצ'אט של Claude Code, במילים חופשיות, בעברית או באנגלית. אפשר לפתוח ב-`/db` כדי לוודא שהאיג'נט עובד לפי הנוהל.
+אם לא כותבים סביבה, הכוונה ל-dev. את השמות, המספרים והתאריכים שבדוגמאות מחליפים לפי הצורך.
 
-Close the local API and pgAdmin before the import.
+## ייבוא גיבוי מ-prod
 
-```text
-Import the backup cvupdb_2027-01-10-01-00.sql.gz from Downloads into dev
-The import stopped in the middle. Find out why and continue it
-Which old databases are left from earlier imports, and how big are they?
-Delete the database cvupdb_before_20261216_1219
-```
-
-## Questions and reports
+לפני הייבוא סוגרים את ה-API המקומי ואת pgAdmin.
 
 ```text
-How many CVs came in each month over the last year?
-How many candidates are in each stage of the open positions?
-Which open positions got no new candidate in the last 30 days?
-What is the state of job_queue? Are any jobs stuck or failed?
+תייבא ל-dev את הגיבוי cvupdb_2027-01-10-01-00.sql.gz מ-Downloads
+הייבוא נעצר באמצע. תבדוק למה ותמשיך אותו
+אילו דטה בייסים ישנים נשארו מייבואים קודמים, ומה הגודל שלהם?
+תמחק את הדטה בייס cvupdb_before_20261216_1219
 ```
 
-## Schema changes
+## שאלות ודוחות
 
 ```text
-Add a phone2 column to the candidates table, text, optional
-Add an index to sent_emails on candidate_id
-Show me the migration before you run it
-Update the C# models after the migration and make sure the build passes
+כמה קורות חיים נכנסו בכל חודש בשנה האחרונה?
+כמה מועמדים יש בכל שלב במשרות הפתוחות?
+אילו משרות פתוחות לא קיבלו מועמד חדש ב-30 הימים האחרונים?
+מה מצב התור job_queue? יש עבודות שנתקעו או נכשלו?
 ```
 
-## Data fixes
+## שינוי סכמה
 
 ```text
-How many candidates have no CV at all? Only count, don't change anything
-On dev, correct cands_count in the positions table to the real number, and first show me how many rows will change
-Turn this fix into a migration, so it also runs on prod
+תוסיף לטבלת candidates עמודה phone2, טקסט, לא חובה
+תוסיף אינדקס ל-sent_emails לפי candidate_id
+תראה לי את המיגרציה לפני שאתה מריץ אותה
+תעדכן את המודלים ב-C# אחרי המיגרציה ותוודא שה-build עובר
 ```
 
-## Performance and maintenance
+## תיקון נתונים
 
 ```text
-This query is slow. Find out why and suggest an index: <paste the query>
-What are the largest tables, and how much space do the indexes take?
-Which indexes are hardly used?
+כמה מועמדים יש בלי שום קובץ קורות חיים? רק תספור, אל תשנה כלום
+תתקן ב-dev את cands_count בטבלת positions לפי המספר בפועל, ותראה לי קודם כמה שורות ישתנו
+תכין מהתיקון הזה מיגרציה, כדי שירוץ גם ב-prod
 ```
 
-## Moving changes to prod
-
-This needs a connection to prod, which is not set up yet. You run the commands that change prod yourself, in a
-terminal. The agent prepares them.
+## ביצועים ותחזוקה
 
 ```text
-Which migrations have not run on prod yet?
-Compare the schema of dev and prod
-Prepare the steps for moving the missing migrations to prod, including how to undo them
-I ran the migrations on prod. Check that the schemas are the same
+השאילתה הזאת איטית. תבדוק למה ותציע אינדקס: <להדביק את השאילתה>
+מה הטבלאות הכי גדולות, וכמה מקום תופסים האינדקסים?
+אילו אינדקסים כמעט לא בשימוש?
 ```
 
-## Good to know
+## העברה ל-prod
 
-- **Personal data:** the agent can't see names, emails, phone numbers or CV text, not even on dev. Ask for counts or ids.
-- **Checking only:** when you don't want a change, write "only check" or "don't change anything".
-- **Deleting:** give the full name of what should be deleted.
+דורש חיבור ל-prod, שעוד לא הוגדר. את הפקודות שמשנות את prod מריצים לבד בטרמינל, והאיג'נט מכין אותן.
+
+```text
+אילו מיגרציות עוד לא רצו ב-prod?
+תשווה את הסכמה בין dev ל-prod
+תכין לי את הצעדים להעברת המיגרציות החסרות ל-prod, כולל דרך חזרה
+העברתי ל-prod. תוודא שהסכמות זהות
+```
+
+## טוב לדעת
+
+- **פרטים אישיים:** האיג'נט לא רואה שמות, מיילים, טלפונים ותוכן קורות חיים, גם לא ב-dev. כדאי לבקש ספירות או מספרי id.
+- **רק לבדוק:** כשלא רוצים שינוי, כותבים "רק תבדוק" או "אל תשנה כלום".
+- **מחיקה:** כותבים את השם המלא של מה שמוחקים.
+
+</div>

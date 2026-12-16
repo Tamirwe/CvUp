@@ -24,3 +24,12 @@
  sc.exe stop  "a Cvs Scheduler Service"
 
  sc.exe delete  "a Cvs Scheduler Service"
+
+
+ 3) *** DB backup report ***
+ ---------------------------
+	 1. In the .env of this service set BACKUP_REPORT_EMAIL to the address that gets the report.
+	 2. An email is sent after every backup (1:00 AM): OK, CHECK (much smaller than the previous one) or FAILED.
+	 3. No email in the morning means that the service or the computer is down, or that the email could not be sent:
+		look in the Event Viewer, source "CvUp".
+	 4. After a failure the job tries again every hour until 4:00 AM.

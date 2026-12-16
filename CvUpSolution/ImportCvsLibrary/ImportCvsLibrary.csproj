@@ -19,6 +19,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\CandsPositionsLibrary\CandsPositionsLibrary.csproj" />
+    <ProjectReference Include="..\EmailsLibrary\EmailsLibrary.csproj" />
     <ProjectReference Include="..\GeneralLibrary\GeneralLibrary.csproj" />
     <ProjectReference Include="..\QueueLibrary\QueueLibrary.csproj" />
   </ItemGroup>

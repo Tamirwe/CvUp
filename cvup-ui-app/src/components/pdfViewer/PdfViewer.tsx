@@ -22,6 +22,7 @@ import "@react-pdf-viewer/default-layout/lib/styles/index.css";
 
 import { useStore } from "../../Hooks/useStore";
 import { searchPlugin } from "@react-pdf-viewer/search";
+import { safePdfParams } from "./safePdfParams";
 
 export const PdfViewer = observer(() => {
   const { candsStore, generalStore } = useStore();
@@ -243,6 +244,7 @@ export const PdfViewer = observer(() => {
             // defaultScale={SpecialZoomLevel.PageWidth}
             defaultScale={SpecialZoomLevel.PageWidth}
             fileUrl={candsStore.pdfBlobUrl}
+            transformGetDocumentParams={safePdfParams}
             plugins={[toolbarPluginInstance, searchPluginInstance]}
             renderError={renderError}
             theme={{

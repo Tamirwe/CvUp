@@ -14,6 +14,7 @@ import {
 } from "@mui/material";
 import { Viewer, Worker } from "@react-pdf-viewer/core";
 import "@react-pdf-viewer/core/lib/styles/index.css";
+import { safePdfParams } from "../pdfViewer/safePdfParams";
 import { observer } from "mobx-react";
 import { useEffect, useState } from "react";
 import {
@@ -274,6 +275,7 @@ export const ContractTemplatesDialog = observer(({ isOpen, onClose }: IProps) =>
                 <Viewer
                   key={previewUrl}
                   fileUrl={previewUrl}
+                  transformGetDocumentParams={safePdfParams}
                   theme={generalStore.nightMode ? "dark" : "light"}
                 />
               </Worker>

@@ -1,3 +1,0 @@
--- A log of the contracts sent to customers.
--- The values are copied at send time, so a row stays accurate after the
--- template, customer or contact is changed or deleted.

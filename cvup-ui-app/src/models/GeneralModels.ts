@@ -233,12 +233,9 @@ export interface IFolderNode {
 }
 
 export interface ISearchModel {
-  id?: number;
   value: string;
   exact: boolean;
-  star?: boolean;
   advancedValue?: string;
-  updated?: Date;
   luceneFilter?: string;
 }
 

@@ -33,7 +33,6 @@ export const Header = observer(() => {
         candsStore.getEmailTemplates(),
         customersContactsStore.getCustomersList(),
         authStore.getUser(),
-        candsStore.getSearches(),
       ]);
     })();
   }, []); // eslint-disable-line react-hooks/exhaustive-deps

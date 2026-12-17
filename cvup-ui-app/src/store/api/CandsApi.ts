@@ -245,36 +245,6 @@ export default class CandsApi extends BaseApi {
     });
   }
 
-  async saveSearch(searchVals: ISearchModel) {
-    return await this.apiWrapper2(async () => {
-      return await this.http.post(`Cand/SaveSearch`, searchVals);
-    });
-  }
-
-  async getSearches() {
-    return await this.apiWrapper2<ISearchModel[]>(async () => {
-      return await this.http.get(`Cand/GetSearches`);
-    });
-  }
-
-  async starSearch(searchVals: ISearchModel) {
-    return await this.apiWrapper2(async () => {
-      return await this.http.put(`Cand/StarSearch`, searchVals);
-    });
-  }
-
-  async deleteSearch(searchVals: ISearchModel) {
-    return await this.apiWrapper2(async () => {
-      return await this.http.put(`Cand/DeleteSearch`, searchVals);
-    });
-  }
-
-  async deleteAllNotStarSearches() {
-    return await this.apiWrapper2<ISearchModel[]>(async () => {
-      return await this.http.put(`Cand/DeleteAllNotStarSearches`);
-    });
-  }
-
   async searchCandsByUiSearchForm(searchTerms: SearchTermsModel) {
     return await this.apiWrapper2<ICand[]>(async () => {
       return await this.http.post(`Cand/SearchCandsByUiSearchForm`, searchTerms);

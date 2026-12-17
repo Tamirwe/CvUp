@@ -41,11 +41,6 @@ namespace CandsPositionsLibrary
         Task<List<CandReportModel?>> CandsReport(int companyId, string stageType);
         Task AddSendEmail(SendEmailModel emailData, int userId);
         Task SaveCustomerCandReview(int companyId, CandReviewModel customerCandReview);
-        Task<List<SearchModel>> GetSearches(int companyId);
-        Task SaveSearch(int companyId, SearchModel searchVals);
-        Task StarSearch(int companyId, SearchModel searchVals);
-        Task DeleteSearch(int companyId, SearchModel searchVals);
-        Task DeleteAllNotStarSearches(int companyId);
         Task<List<keywordsGroupModel>> GetKeywordsGroups(int companyId);
         Task SaveKeywordsGroup(int companyId, keywordsGroupModel keywordsGroup);
         Task DeleteKeywordsGroup(int companyId, int id);

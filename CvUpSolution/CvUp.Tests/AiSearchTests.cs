@@ -106,6 +106,21 @@ namespace CvUp.Tests
             Assert.Equal(0.5, Metrics.FoundInTop([5, 1, 9, 2], [1, 2], 3));
 
         [Fact]
+        public void Metrics_SeparationByScore_CountsTiesAsHalf()
+        {
+            Assert.Equal(0.875, Metrics.SeparationByScore([80, 50], [50, 40]));
+            Assert.Null(Metrics.SeparationByScore([80], []));
+        }
+
+        [Fact]
+        public void CvReader_RemovesContactsAndKeepsYears()
+        {
+            var text = CvReader.RemoveContacts("Dana Levi 054-123-4567 dana@x.com 2015-2018 Developer, +972 54 1234567, 2019 - 2021 ID 012345678", ["Dana", "Levi"]);
+
+            Assert.Equal("[name] [name] [number] [email] 2015-2018 Developer, [number], 2019 - 2021 ID [number]", text);
+        }
+
+        [Fact]
         public void Metrics_Separation()
         {
             Assert.Equal(1, Metrics.Separation([1, 2, 8, 9], new HashSet<int> { 1, 2 }));

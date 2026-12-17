@@ -41,3 +41,13 @@ Exit code 2 means that a search is clearly worse than the baseline.
 
 The connection is read only and works only on localhost. The saved files are in `searchQuality` under
 `APP_LOCAL_ROOT_FOLDER`, outside git, because they come from real positions. Do not print or copy their texts.
+
+## Experiment: a language model reads the CVs
+
+`--read-cvs MODEL` prints how many CVs would be read and the estimated cost, and sends nothing. Adding
+`--max-cost DOLLARS` really sends the CVs to OpenAI, without names and contact details. Ask the user first, with the
+estimate. Answers are saved, so a second run pays only for new CVs.
+
+Result of December 2026 (`gpt-6-luna`, 26 positions, 2,545 CVs, $1.11): reading did not clearly improve the order of the
+first 100 text results. It scored interviewed candidates above the others sent to the customer in 58.8% of the pairs
+(range 46% to 72%), so no clear difference from a coin toss.

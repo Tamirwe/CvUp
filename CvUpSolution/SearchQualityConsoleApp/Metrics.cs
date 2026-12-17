@@ -31,6 +31,11 @@ namespace SearchQualityConsoleApp
             return pairs == 0 ? null : (double)wins / pairs;
         }
 
+        /// <summary>Like <see cref="Separation"/>, for scores. Equal scores count as half.</summary>
+        public static double? SeparationByScore(IReadOnlyCollection<double> good, IReadOnlyCollection<double> others) =>
+            good.Count == 0 || others.Count == 0 ? null
+                : good.Average(g => others.Average(o => g > o ? 1.0 : g == o ? 0.5 : 0.0));
+
         /// <summary>The 95% range of the mean, from resampling the positions. The fixed seed gives the same range each run.</summary>
         public static (double Low, double High) MeanRange(IReadOnlyList<double> values, int rounds = 5000)
         {

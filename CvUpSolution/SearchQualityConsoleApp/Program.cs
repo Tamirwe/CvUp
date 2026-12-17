@@ -27,7 +27,8 @@ const int MainTop = 50;
 var since = new DateTime(2024, 1, 1);
 int[] tops = [10, 50, 100];
 
-string? weightsArg = null;
+string? weightsArg = null, readModel = null;
+decimal? maxCost = null;
 bool saveBaseline = false, newDataset = false, wide = false;
 
 for (int i = 0; i < args.Length; i++)
@@ -38,8 +39,11 @@ for (int i = 0; i < args.Length; i++)
         case "--wide": wide = true; break;
         case "--new-dataset": newDataset = true; break;
         case "--weights" when i + 1 < args.Length: weightsArg = args[++i]; break;
+        case "--read-cvs" when i + 1 < args.Length && CvReader.IsKnown(args[i + 1]): readModel = args[++i]; break;
+        case "--max-cost" when i + 1 < args.Length: maxCost = decimal.Parse(args[++i], CultureInfo.InvariantCulture); break;
         default:
             Console.WriteLine("Options: --wide | --save-baseline | --new-dataset | --weights titles,skills,summary,companies");
+            Console.WriteLine($"Experiment: --read-cvs MODEL (prints the cost only) | --max-cost DOLLARS (really sends the CVs). Models: {CvReader.KnownModels}");
             return 1;
     }
 }
@@ -107,6 +111,9 @@ var run = new Run { DatasetId = dataset.Id, Weights = weights, PoolSize = pool.C
 var aiQueries = new AiQueries();
 // Some recruiter notes were written after the interview, so searching them would reveal the answer.
 using var lucene = new LuceneSearchService(config, CompanyId, includeReviews: false);
+
+if (readModel != null)
+    return await new CvReader(readModel, config["API_KEY"]!, folder, CompanyId).Run(positions, lucene, maxCost);
 
 var watch = System.Diagnostics.Stopwatch.StartNew();
 long textMs = 0, aiMs = 0, bothMs = 0;

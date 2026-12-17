@@ -47,6 +47,8 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "CvUp.Tests", "CvUp.Tests\Cv
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "OpenAiLibrary", "OpenAiLibrary\OpenAiLibrary.csproj", "{C8F94ADB-6E68-4830-833D-BEE2B1635994}"
 EndProject
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "SearchQualityConsoleApp", "SearchQualityConsoleApp\SearchQualityConsoleApp.csproj", "{F06A83FB-B50E-497D-85DC-51F9B5FFC6C6}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -129,6 +131,10 @@ Global
 		{C8F94ADB-6E68-4830-833D-BEE2B1635994}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{C8F94ADB-6E68-4830-833D-BEE2B1635994}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{C8F94ADB-6E68-4830-833D-BEE2B1635994}.Release|Any CPU.Build.0 = Release|Any CPU
+		{F06A83FB-B50E-497D-85DC-51F9B5FFC6C6}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{F06A83FB-B50E-497D-85DC-51F9B5FFC6C6}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{F06A83FB-B50E-497D-85DC-51F9B5FFC6C6}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{F06A83FB-B50E-497D-85DC-51F9B5FFC6C6}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE

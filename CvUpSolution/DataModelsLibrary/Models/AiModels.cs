@@ -48,6 +48,9 @@ namespace DataModelsLibrary.Models
         [JsonProperty("en")] public List<string> En { get; set; } = [];
     }
 
+    /// <summary>How much each part of the CV counts in the AI search. Measure a change with SearchQualityConsoleApp.</summary>
+    public record AiSearchWeights(double Titles = 0.70, double Skills = 0.12, double Summary = 0.13, double Companies = 0.05);
+
     public class AiCandidateSearchModel
     {
         public int candidateId { get; set; }

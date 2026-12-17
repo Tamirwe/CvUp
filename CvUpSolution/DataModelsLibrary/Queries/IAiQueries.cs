@@ -12,6 +12,6 @@ namespace DataModelsLibrary.Queries
         Task DeleteCandidateAnalyzeCv(int candidateId);
         Task UpdateCandIsAnalyzed(int candidateId, bool isAnalyzed);
         Task UpdateCvEmbedding(int candidateId, float[]? titlesEmbedding, float[]? skillsEmbedding, float[]? summaryEmbedding, float[]? companiesEmbedding);
-        Task<List<AiCandidateSearchModel>> SearchCvsByEmbedding(float[] queryVector, List<int>? candidateIds = null, int limit = 20);
+        Task<List<AiCandidateSearchModel>> SearchCvsByEmbedding(float[] queryVector, List<int>? candidateIds = null, int limit = 20, AiSearchWeights? weights = null);
     }
 }

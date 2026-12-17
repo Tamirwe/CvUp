@@ -30,8 +30,6 @@ import { EmailTemplateFormDialog } from "../components/email/EmailTemplateFormDi
 import { CandFormDialog } from "../components/cands/CandFormDialog";
 import { CvsDashboardBrowserLayout } from "./CvsDashboardBrowserLayout";
 import { CustomerReviewCandDialog } from "../components/cands/CustomerReviewCandDialog";
-import { SearchesListDialog } from "../components/searches/SearchesListDialog";
-import { EditSearchesListDialog } from "../components/searches/EditSearchesListDialog";
 import { StageDateDialog } from "../components/cv/StageDateDialog";
 import { InterviewFullDialog } from "../components/cands/InterviewFullDialog";
 import { RestoreReviewDialog } from "../components/cands/RestoreReviewDialog";
@@ -210,22 +208,10 @@ export const CvsDashboardLayout = observer(() => {
           onClose={() => (generalStore.showCandFormDialog = false)}
         />
       )}
-      {generalStore.showSearchesListDialog && (
-        <SearchesListDialog
-          isOpen={generalStore.showSearchesListDialog}
-          onClose={() => (generalStore.showSearchesListDialog = false)}
-        />
-      )}
       {generalStore.showRestoreReviewDialog && (
         <RestoreReviewDialog
           isOpen={generalStore.showRestoreReviewDialog}
           onClose={() => (generalStore.showRestoreReviewDialog = false)}
-        />
-      )}
-      {generalStore.showEditSearchesListDialog && (
-        <EditSearchesListDialog
-          isOpen={generalStore.showEditSearchesListDialog}
-          onClose={() => (generalStore.showEditSearchesListDialog = false)}
         />
       )}
 

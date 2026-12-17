@@ -41,8 +41,6 @@ export class GeneralStore {
   private isLeftDrawerOpen: boolean = false;
   private isRightDrawerOpen: boolean = false;
   private confirmDialogResolve?: (isOk: boolean | PromiseLike<boolean>) => void;
-  private isShowSearchesListDialog: boolean = false;
-  private isShowEditSearchesListDialog: boolean = false;
   private spinnerTimeOut: any;
 
   alertConfirmDialogType: AlertConfirmDialogEnum = AlertConfirmDialogEnum.Alert;
@@ -230,22 +228,6 @@ export class GeneralStore {
   set alertSnackbarOpen(val) {
     this.isAlertSnackbarOpen = val;
     this.alertSnackbarMessage = "";
-  }
-
-  get showSearchesListDialog() {
-    return this.isShowSearchesListDialog;
-  }
-
-  set showSearchesListDialog(val) {
-    this.isShowSearchesListDialog = val;
-  }
-
-  get showEditSearchesListDialog() {
-    return this.isShowEditSearchesListDialog;
-  }
-
-  set showEditSearchesListDialog(val) {
-    this.isShowEditSearchesListDialog = val;
   }
 
   constructor(private rootStore: RootStore) {

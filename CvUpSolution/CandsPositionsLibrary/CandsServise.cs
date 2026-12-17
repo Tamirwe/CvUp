@@ -333,31 +333,6 @@ namespace CandsPositionsLibrary
             await _cvsPositionsQueries.UpdateCandCustomersReviews(companyId, customerCandReview.candidateId);
         }
 
-        public async Task<List<SearchModel>> GetSearches(int companyId)
-        {
-            return await _cvsPositionsQueries.GetSearches(companyId);
-        }
-
-        public async Task SaveSearch(int companyId, SearchModel searchVals)
-        {
-            await _cvsPositionsQueries.SaveSearch(companyId, searchVals);
-        }
-
-        public async Task StarSearch(int companyId, SearchModel searchVals)
-        {
-            await _cvsPositionsQueries.StarSearch(companyId, searchVals);
-        }
-
-        public async Task DeleteSearch(int companyId, SearchModel searchVals)
-        {
-            await _cvsPositionsQueries.DeleteSearch(companyId, searchVals);
-        }
-
-        public async Task DeleteAllNotStarSearches(int companyId)
-        {
-            await _cvsPositionsQueries.DeleteAllNotStarSearches(companyId);
-        }
-
         public async Task<List<keywordsGroupModel>> GetKeywordsGroups(int companyId)
         {
             return await _cvsPositionsQueries.GetKeywordsGroups(companyId);

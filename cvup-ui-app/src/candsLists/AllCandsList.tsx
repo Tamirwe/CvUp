@@ -43,7 +43,6 @@ export const AllCandsList = observer(() => {
           showSort={true}
           onSort={sortList}
           showRefreshList={true}
-          extSearch={candsStore.extSearch}
           showSE={true}
         />
       </Box>

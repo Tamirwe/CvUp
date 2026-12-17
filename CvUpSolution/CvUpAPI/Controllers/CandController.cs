@@ -387,45 +387,6 @@ namespace CvUpAPI.Controllers
         }
 
         [HttpGet]
-        [Route("GetSearches")]
-        public async Task<List<SearchModel>> GetSearches()
-        {
-            return await _candsService.GetSearches(Globals.CompanyId);
-        }
-
-        [HttpPost]
-        [Route("SaveSearch")]
-        public async Task<IActionResult> SaveSearch(SearchModel searchVals)
-        {
-            await _candsService.SaveSearch(Globals.CompanyId, searchVals);
-            return Ok();
-        }
-
-        [HttpPut]
-        [Route("DeleteSearch")]
-        public async Task<IActionResult> DeleteSearch(SearchModel searchVals)
-        {
-            await _candsService.DeleteSearch(Globals.CompanyId, searchVals);
-            return Ok();
-        }
-
-        [HttpPut]
-        [Route("StarSearch")]
-        public async Task<IActionResult> StarSearch(SearchModel searchVals)
-        {
-            await _candsService.StarSearch(Globals.CompanyId, searchVals);
-            return Ok();
-        }
-
-        [HttpPut]
-        [Route("DeleteAllNotStarSearches")]
-        public async Task<List<SearchModel>> DeleteAllNotStarSearches()
-        {
-            await _candsService.DeleteAllNotStarSearches(Globals.CompanyId);
-            return await _candsService.GetSearches(Globals.CompanyId);
-        }
-
-        [HttpGet]
         [Route("GetKeywordsGroups")]
         public async Task<List<keywordsGroupModel>> GetKeywordsGroups()
         {

@@ -82,7 +82,6 @@ interface IProps {
   showSort?: boolean;
   showRefreshList?: boolean;
   onRefreshLists?: () => void;
-  extSearch?: ISearchModel;
   showSE?: boolean;
   positionId?: number;
 }
@@ -95,7 +94,6 @@ export const SearchControl = ({
   showSort = false,
   showRefreshList = false,
   onRefreshLists,
-  extSearch,
   showSE = false,
   positionId=0
 }: IProps) => {
@@ -118,12 +116,6 @@ export const SearchControl = ({
       setIsExecSearch(false); // <--- Reset the flag immediately to stop the loop
     }
   }, [isExecSearch]);
-
-  useEffect(() => {
-    if (extSearch) {
-      setSearchVals(extSearch);
-    }
-  }, [extSearch]);
 
   const handleValueChange = (event: React.ChangeEvent<HTMLInputElement>) => {
     setSearchVals((currentProps) => ({

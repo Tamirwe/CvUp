@@ -176,9 +176,13 @@ namespace DataModelsLibrary.Queries
 
         public async Task<List<AiCandidateSearchModel>> SearchCvsByEmbedding(float[] queryVector, List<int>? candidateIds = null, int limit = 20)
         {
+            // null searches all candidates. An empty list means nobody passed the filter before this search.
+            if (candidateIds is { Count: 0 })
+                return [];
+
             using var dbContext = new cvupdbContext();
             var v = new Vector(queryVector).ToString();
-            var candidateFilter = candidateIds != null && candidateIds.Count > 0
+            var candidateFilter = candidateIds != null
                 ? $"AND a.candidate_id = ANY(ARRAY[{string.Join(",", candidateIds)}])"
                 : "";
             var sql = $@"
@@ -195,12 +199,12 @@ namespace DataModelsLibrary.Queries
                         CASE WHEN a.titles_embedding    IS NOT NULL THEN (a.titles_embedding    <=> '{v}') * 0.70 ELSE 0 END +
                         CASE WHEN a.skills_embedding    IS NOT NULL THEN (a.skills_embedding    <=> '{v}') * 0.12 ELSE 0 END +
                         CASE WHEN a.summary_embedding   IS NOT NULL THEN (a.summary_embedding   <=> '{v}') * 0.13 ELSE 0 END +
-                        CASE WHEN a.companies_embedding IS NOT NULL THEN (a.companies_embedding <=> '{v}') * 0.5 ELSE 0 END
+                        CASE WHEN a.companies_embedding IS NOT NULL THEN (a.companies_embedding <=> '{v}') * 0.05 ELSE 0 END
                     ) / NULLIF(
                         CASE WHEN a.titles_embedding    IS NOT NULL THEN 0.70 ELSE 0 END +
                         CASE WHEN a.skills_embedding    IS NOT NULL THEN 0.12 ELSE 0 END +
                         CASE WHEN a.summary_embedding   IS NOT NULL THEN 0.13 ELSE 0 END +
-                        CASE WHEN a.companies_embedding IS NOT NULL THEN 0.5 ELSE 0 END
+                        CASE WHEN a.companies_embedding IS NOT NULL THEN 0.05 ELSE 0 END
                     , 0) AS distance
                 FROM analyzed_cvs a
                 WHERE a.is_embedded = true {candidateFilter}

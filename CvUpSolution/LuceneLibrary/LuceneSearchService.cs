@@ -155,7 +155,10 @@ namespace LuceneLibrary
             if (results.Count == 0 || shouldTerms.Count == 0)
                 return results;
 
-            return await RunGroupSearch([], shouldTerms, results.Select(r => r.Id).ToHashSet());
+            var narrowed = await RunGroupSearch([], shouldTerms, results.Select(r => r.Id).ToHashSet());
+
+            // The value is usually a free sentence that no CV contains as is. Keep the must matches for the AI to rank.
+            return narrowed.Count > 0 ? narrowed : results;
         }
         // ─────────────────────────────────────────────
         // General search (exact or fuzzy)

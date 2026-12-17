@@ -119,7 +119,9 @@ namespace CvUpAPI.Controllers
             List<int> candsIdsList = [];
             List<SearchEntry> indexSearchResult = [];
 
-            if (request.IsIndexSearch && hasTerms)
+            var isIndexSearch = request.IsIndexSearch && hasTerms;
+
+            if (isIndexSearch)
             {
                 indexSearchResult = await _candsListsService.ComplexSearchCands(Globals.CompanyId, request);
 
@@ -130,8 +132,21 @@ namespace CvUpAPI.Controllers
 
             if (request.IsAiSearch && !string.IsNullOrWhiteSpace(request.AiSearchPhrase))
             {
-                var aiResults = await _aiSearchCvsService.SearchCvs(request.AiSearchPhrase, candsIdsList, limit: 100);
-                candsIdsList = aiResults.Select(e => e.candidateId).ToList();
+                // Without an index search the AI ranks all candidates (null). With one, only the candidates it found.
+                var aiResults = await _aiSearchCvsService.SearchCvs(request.AiSearchPhrase, isIndexSearch ? candsIdsList : null, limit: 100);
+                var aiCandsIds = aiResults.Select(e => e.candidateId).ToList();
+                var aiCandsList = await _candsListsService.GetCandsList(Globals.CompanyId, aiCandsIds);
+
+                foreach (var cand in aiCandsList)
+                {
+                    if (cand != null)
+                        cand.score = aiResults.First(e => e.candidateId == cand.candidateId).score;
+                }
+
+                await _candsListsService.SaveSearchTerms(request);
+
+                // GetCandsList sorts by CV date, so restore the AI order.
+                return aiCandsList.OrderBy(x => aiCandsIds.IndexOf(x?.candidateId ?? 0)).ToList();
             }
 
             var candsList = await _candsListsService.GetCandsList(Globals.CompanyId, candsIdsList);
@@ -154,7 +169,12 @@ namespace CvUpAPI.Controllers
         {
             var luceneResults = await _candsService.SearchForAiFilter(searchVals);
             var candidateIds = luceneResults.Select(e => e.Id).ToList();
-            var aiResults = await _aiSearchCvsService.SearchCvs(searchVals.value, candidateIds, limit: 10);
+
+            // luceneFilter is a hard filter. Without it the index search is only a hint, and no hits means search all candidates.
+            var hasFilter = !string.IsNullOrWhiteSpace((searchVals.luceneFilter ?? "").Replace(",", ""));
+            var searchAll = !hasFilter && candidateIds.Count == 0;
+
+            var aiResults = await _aiSearchCvsService.SearchCvs(searchVals.value, searchAll ? null : candidateIds, limit: 10);
             var candsIds = aiResults.Select(e => e.candidateId).ToList();
             var candsList = await _candsListsService.GetCandsList(Globals.CompanyId, candsIds);
             List<CandModel> results = _candsService.MergeAiResultsWithCandsList(candsList, aiResults);

@@ -105,7 +105,8 @@ var allGood = positions.SelectMany(p => p.Good).ToList();
 
 var run = new Run { DatasetId = dataset.Id, Weights = weights, PoolSize = pool.Count };
 var aiQueries = new AiQueries();
-using var lucene = new LuceneSearchService(config);
+// Some recruiter notes were written after the interview, so searching them would reveal the answer.
+using var lucene = new LuceneSearchService(config, CompanyId, includeReviews: false);
 
 var watch = System.Diagnostics.Stopwatch.StartNew();
 long textMs = 0, aiMs = 0, bothMs = 0;

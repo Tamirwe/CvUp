@@ -188,6 +188,24 @@ public class LuceneSearchServiceTests : IDisposable
     }
 
     [Fact]
+    public async Task ComplexSearch_FewExactMatches_AddsCloseMatchesBelowThem()
+    {
+        var results = await _service.ComplexSearch(new SearchTermsModel { MustHave = ["fintech banking"], ShouldHave = ["csharp"] });
+
+        Assert.Equal(1, results[0].Id);                  // the only exact match
+        Assert.Contains(results, r => r.Id == 2);        // only the should term
+        Assert.DoesNotContain(results, r => r.Id == 4);  // no term at all
+        Assert.All(results.Skip(1), r => Assert.True(r.Score < results[0].Score));
+        Assert.Equal(results.Count, results.Select(r => r.Id).Distinct().Count());
+    }
+
+    [Fact]
+    public async Task ComplexSearch_OnlyMustTerms_AddsNothing()
+    {
+        Assert.Empty(await _service.ComplexSearch(new SearchTermsModel { MustHave = ["fintech csharp"] }));
+    }
+
+    [Fact]
     public async Task ComplexSearch_ShouldTerm_BoostsButDoesNotExclude()
     {
         // Must: csharp | Should: fintech → both 1 and 2 return, but 1 scores higher

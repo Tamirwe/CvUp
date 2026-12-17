@@ -29,7 +29,7 @@ namespace LuceneLibrary
         private const string F_AI_SKILLS = "AiSkills";
 
         // All content fields searched in CV/keyword queries
-        private static readonly (string Field, float Boost)[] ContentFields =
+        private static readonly (string Field, float Boost)[] AllContentFields =
         [
             (F_EMAIL,        3.0f),
             (F_REVIEW,       3.0f),
@@ -40,14 +40,21 @@ namespace LuceneLibrary
             (F_CV_TEXT,      1.0f),
         ];
 
+        // ComplexSearch: with fewer exact matches than this, close matches are added after them.
+        // 100 measured better than 300 with SearchQualityConsoleApp.
+        private const int MinComplexResults = 100;
+
+        private readonly (string Field, float Boost)[] ContentFields;
         private readonly string _indexFolder;
         private readonly Analyzer _analyzer;
 
         FSDirectory? mIndexDirectory;
         IndexReader? mIndexReader;
 
-        public LuceneSearchService(IConfiguration configuration, int companyId = 154)
+        /// <param name="includeReviews">False only for measuring the search: some recruiter notes were written after the outcome.</param>
+        public LuceneSearchService(IConfiguration configuration, int companyId = 154, bool includeReviews = true)
         {
+            ContentFields = includeReviews ? AllContentFields : AllContentFields.Where(f => f.Field != F_REVIEW).ToArray();
             var root = configuration["APP_LOCAL_ROOT_FOLDER"];
             _indexFolder = $"{root}\\_{companyId}\\luceneIndex";
             _analyzer = new WhitespaceAnalyzer(LUCENE_VERSION);
@@ -505,14 +512,38 @@ namespace LuceneLibrary
             if (mustHave.Count == 0 && shouldHave.Count == 0) return [];
 
             var results = await RunGroupSearch(mustHave, shouldHave, restrictToIds: null);
-            if (results.Count == 0) return results;
 
             var mustHaveInResult = NormalizeTerms(searchTerms.MustHaveInResult);
             var shouldHaveInResult = NormalizeTerms(searchTerms.ShouldHaveInResult);
 
-            if (mustHaveInResult.Count == 0 && shouldHaveInResult.Count == 0) return results;
+            if (mustHaveInResult.Count == 0 && shouldHaveInResult.Count == 0)
+            {
+                // Only must terms means that the user wants exactly them, so nothing is added.
+                var canAdd = mustHave.Count > 0 && shouldHave.Count > 0 && results.Count < MinComplexResults;
+                return canAdd ? await AddCloseMatches(results, mustHave, shouldHave) : results;
+            }
+
+            if (results.Count == 0) return results;
 
             return await RunGroupSearch(mustHaveInResult, shouldHaveInResult, results.Select(r => r.Id).ToHashSet());
+        }
+
+        /// <summary>
+        /// The must terms are matched as an exact phrase, and a phrase taken from a position text is often in no CV.
+        /// Adds candidates that match some of the terms, always scored below the exact matches.
+        /// </summary>
+        private async Task<List<SearchEntry>> AddCloseMatches(List<SearchEntry> exact, List<string> mustHave, List<string> shouldHave)
+        {
+            var exactIds = exact.Select(r => r.Id).ToHashSet();
+            var close = await RunGroupSearch([], [.. mustHave, .. shouldHave], restrictToIds: null);
+
+            foreach (var entry in exact)
+                entry.Score = 51 + (entry.Score - 1) / 2;   // 1-100 becomes 51-100
+
+            foreach (var entry in close)
+                entry.Score /= 2;                           // 1-100 becomes 0-50
+
+            return [.. exact, .. close.Where(r => !exactIds.Contains(r.Id)).Take(MinComplexResults - exact.Count)];
         }
 
         private static List<string> NormalizeTerms(List<string> values)

@@ -35,7 +35,8 @@ Exit code 2 means that a search is clearly worse than the baseline.
 - The "coin toss" line shows whether the AI can tell who gets an interview among candidates a recruiter already chose.
 - A warning about the text index means that the local index is older than the database. Rebuild it with
   `LuceneConsoleApp` before judging the text search.
-- Recruiter notes are in the text index, and some were written after the interview, so the text search looks a little better than it is.
+- The tool does not search the recruiter notes, because some were written after the interview and reveal the answer.
+  The app does search them, so there the text search finds more.
 - The tool repeats the limits of `CandController.SearchCandsByUiSearchForm` (300 to the AI, 100 back). Change both together.
 
 The connection is read only and works only on localhost. The saved files are in `searchQuality` under
